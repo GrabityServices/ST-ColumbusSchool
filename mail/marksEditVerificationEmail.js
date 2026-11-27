@@ -53,7 +53,7 @@ const MARKS_EDIT_VERIFICATION_EMAIL_TEMPLATE = `
                     border:1px solid #ddd;
                     font-weight:bold;
                 ">
-                    Teacher ID
+                    Teacher Unique ID
                 </td>
 
                 <td style="
@@ -73,7 +73,7 @@ const MARKS_EDIT_VERIFICATION_EMAIL_TEMPLATE = `
                     border:1px solid #ddd;
                     font-weight:bold;
                 ">
-                    Student ID
+                    Student Admission Number
                 </td>
 
                 <td style="
@@ -84,6 +84,19 @@ const MARKS_EDIT_VERIFICATION_EMAIL_TEMPLATE = `
                 </td>
 
             </tr>
+            <tr>
+                <td style="padding:10px;border:1px solid #ddd;font-weight:bold;">Teacher Name</td>
+                <td style="padding:10px;border:1px solid #ddd;">{teacherName}</td>
+            </tr>
+            <tr>
+                <td style="padding:10px;border:1px solid #ddd;font-weight:bold;">Class</td>
+                <td style="padding:10px;border:1px solid #ddd;">{className}</td>
+            </tr>
+            <tr>
+                <td style="padding:10px;border:1px solid #ddd;font-weight:bold;">Examination</td>
+                <td style="padding:10px;border:1px solid #ddd;">{examType}</td>
+            </tr>
+
 
         </table>
 

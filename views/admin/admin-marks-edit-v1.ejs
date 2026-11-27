@@ -1,0 +1,774 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Marks Correction | St. Columbus Public School</title>
+
+<style>
+:root {
+    --ink:#172033;
+    --muted:#64748b;
+    --line:#e2e8f0;
+    --bg:#f4f7fb;
+    --blue:#174ea6;
+    --amber:#8a4b08;
+}
+
+* { box-sizing:border-box; }
+
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font:14px/1.5 Arial,Helvetica,sans-serif;
+}
+
+.wrap {
+    max-width:1500px;
+    margin:0 auto;
+    padding:24px;
+}
+
+.top {
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:16px;
+    margin-bottom:20px;
+}
+
+h1 { font-size:26px; margin:0 0 5px; }
+
+.sub,.muted { color:var(--muted); }
+
+.admin-pill {
+    background:#fff;
+    border:1px solid var(--line);
+    padding:9px 13px;
+    border-radius:9px;
+}
+
+.panel {
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:13px;
+    padding:19px;
+    margin-bottom:17px;
+    box-shadow:0 3px 12px #0f172a08;
+}
+
+.panel h2 { font-size:17px; margin:0 0 14px; }
+
+.filters {
+    display:grid;
+    grid-template-columns:repeat(5,minmax(140px,1fr));
+    gap:12px;
+    align-items:end;
+}
+
+label {
+    display:block;
+    font-weight:700;
+    font-size:12px;
+    margin-bottom:6px;
+    color:#334155;
+}
+
+select,input { font:inherit; }
+
+select {
+    width:100%;
+    height:42px;
+    border:1px solid #cbd5e1;
+    border-radius:8px;
+    padding:0 10px;
+    background:#fff;
+    color:var(--ink);
+}
+
+select:disabled { background:#f1f5f9; }
+
+.btn {
+    height:42px;
+    border:0;
+    border-radius:8px;
+    padding:0 18px;
+    background:var(--blue);
+    color:#fff;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.btn:hover { filter:brightness(.94); }
+
+.notice {
+    padding:12px 14px;
+    border-radius:9px;
+    margin:0 0 15px;
+    background:#eff6ff;
+    border:1px solid #bfdbfe;
+    color:#1e40af;
+}
+
+.warning {
+    padding:13px 15px;
+    border-radius:9px;
+    background:#fff7ed;
+    border:1px solid #fed7aa;
+    color:var(--amber);
+    margin-bottom:17px;
+}
+
+.warning strong {
+    display:block;
+    margin-bottom:3px;
+}
+
+.stats {
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin:0 0 15px;
+}
+
+.stat {
+    background:#f8fafc;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:8px 12px;
+}
+
+.student {
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:12px;
+    margin:14px 0;
+    overflow:hidden;
+}
+
+.student-head {
+    padding:13px 16px;
+    background:#f8fafc;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.student-name { font-size:16px; font-weight:700; }
+
+.student-meta {
+    color:var(--muted);
+    font-size:12px;
+    margin-top:3px;
+}
+
+.exam-wrap {
+    padding:12px 15px 15px;
+    overflow-x:auto;
+}
+
+.marks-table {
+    width:100%;
+    border-collapse:collapse;
+    min-width:680px;
+}
+
+.marks-table th,.marks-table td {
+    border-bottom:1px solid #edf1f5;
+    padding:9px 10px;
+    text-align:center;
+}
+
+.marks-table th {
+    font-size:12px;
+    color:#475569;
+    background:#fbfcfe;
+}
+
+.marks-table th:first-child,
+.marks-table td:first-child {
+    text-align:left;
+    min-width:160px;
+}
+
+.marks-table input {
+    width:88px;
+    height:36px;
+    border:1px solid #cbd5e1;
+    border-radius:7px;
+    text-align:center;
+    font-weight:700;
+    padding:0 6px;
+}
+
+.marks-table input.changed {
+    background:#fffbeb;
+    border-color:#d97706;
+}
+
+.not-filled {
+    font-size:12px;
+    color:#94a3b8;
+}
+
+.max {
+    display:block;
+    font-size:10px;
+    color:#94a3b8;
+}
+
+.savebar {
+    position:sticky;
+    bottom:12px;
+    display:flex;
+    justify-content:flex-end;
+    gap:12px;
+    align-items:center;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:12px;
+    box-shadow:0 8px 28px #0f172a1c;
+    margin-top:18px;
+}
+
+.savebar .hint {
+    margin-right:auto;
+    color:var(--muted);
+    font-size:12px;
+}
+
+.empty {
+    padding:30px;
+    text-align:center;
+    color:var(--muted);
+    border:1px dashed #cbd5e1;
+    border-radius:10px;
+    background:#fbfdff;
+}
+
+.search {
+    width:min(320px,100%);
+    height:38px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:0 11px;
+    margin:0 0 8px;
+}
+
+@media(max-width:900px) {
+    .filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .wrap { padding:14px; }
+    .top { display:block; }
+}
+
+@media(max-width:520px) {
+    .filters { grid-template-columns:1fr; }
+    .savebar { position:static; flex-wrap:wrap; }
+    .savebar .hint { width:100%; }
+    h1 { font-size:22px; }
+}
+</style>
+</head>
+
+<body>
+<main class="wrap">
+
+<header class="top">
+    <div>
+        <h1>Admin Marks Correction</h1>
+        <div class="sub">
+            St. Columbus Public School · Correct already-entered marks by term
+        </div>
+    </div>
+
+    <div class="admin-pill">
+        Signed in:
+        <strong><%= admin.name || admin.email || 'Admin' %></strong>
+    </div>
+</header>
+
+<% if (notice) { %>
+    <% if (notice.startsWith('saved-')) { %>
+        <div class="notice">
+            Successfully corrected
+            <strong><%= notice.split('-')[1] %></strong>
+            mark field(s). Audit history has been recorded.
+        </div>
+    <% } else if (notice === 'no-changes') { %>
+        <div class="notice">
+            No marks were changed.
+        </div>
+    <% } %>
+<% } %>
+
+<div class="warning">
+    <strong>Session and database safety</strong>
+    Session-specific enrollments are preferred. Legacy examination
+    collections do not store academic session or section. Therefore,
+    corrections are enabled only for the active session.
+</div>
+
+<section class="panel">
+
+<h2>1. Select academic session, class, section and term</h2>
+
+<form method="GET"
+      action="/admin/marks-edit"
+      class="filters"
+      id="filterForm">
+
+    <div>
+        <label for="academicSession">Academic Session</label>
+
+        <select id="academicSession"
+                name="academicSession"
+                required>
+
+            <option value="">Select session</option>
+
+            <% sessions.forEach(session => { %>
+                <option value="<%= session %>"
+                    <%= selected.academicSession === session ? 'selected' : '' %>>
+
+                    <%= session %>
+                    <%= sessionStatuses[session] === 'active'
+                        ? ' — Active'
+                        : ' — Locked' %>
+
+                </option>
+            <% }) %>
+
+        </select>
+    </div>
+
+    <div>
+        <label for="className">Class</label>
+
+        <select id="className" name="className" required>
+            <option value="">Select class</option>
+
+            <% classes.forEach(item => { %>
+                <option value="<%= item.value %>"
+                    <%= selected.className === item.value ? 'selected' : '' %>>
+                    <%= item.label %>
+                </option>
+            <% }) %>
+
+        </select>
+    </div>
+
+    <div>
+        <label for="section">Section</label>
+
+        <select id="section" name="section" required>
+
+            <option value="">Select section</option>
+
+            <% sections.forEach(section => { %>
+                <option value="<%= section %>"
+                    <%= selected.section === section ? 'selected' : '' %>>
+                    <%= section %>
+                </option>
+            <% }) %>
+
+        </select>
+    </div>
+
+    <div>
+        <label for="term">Term</label>
+
+        <select id="term" name="term" required>
+
+            <% terms.forEach(term => { %>
+                <option value="<%= term.value %>"
+                    <%= selected.term === term.value ? 'selected' : '' %>>
+                    <%= term.label %>
+                </option>
+            <% }) %>
+
+        </select>
+    </div>
+
+    <button class="btn" type="submit">
+        Load Students / Marks
+    </button>
+
+</form>
+
+<p id="sectionHelp" class="muted" aria-live="polite">
+    <% if (sections.length) { %>
+        <%= sections.length %> section(s) available.
+        Select a section to continue.
+    <% } else { %>
+        Select an academic session and class.
+        Available sections will be loaded by the server.
+    <% } %>
+</p>
+
+<% if (!sessions.length) { %>
+    <p class="muted">No academic sessions are configured.</p>
+<% } %>
+
+<% if (selected.academicSession && selected.className && !sections.length) { %>
+    <p class="muted">
+        No sections were returned by the backend for this session and class.
+        Check the student enrollment records.
+    </p>
+<% } %>
+
+</section>
+
+<% if (loadError) { %>
+    <div class="notice"><%= loadError %></div>
+<% } %>
+
+<% if (selected.academicSession && selected.className &&
+       selected.section && sessionEditable && students.length) { %>
+
+<section class="panel">
+
+    <h2>2. Review and correct already-filled marks</h2>
+
+    <div class="stats">
+
+        <div class="stat">
+            <strong>Session:</strong>
+            <%= selected.academicSession %>
+        </div>
+
+        <div class="stat">
+            <strong>Class:</strong>
+            <%= classes.find(c => c.value === selected.className)?.label || selected.className %>
+        </div>
+
+        <div class="stat">
+            <strong>Section:</strong>
+            <%= selected.section %>
+        </div>
+
+        <div class="stat">
+            <strong>Term:</strong>
+            <%= selected.term %>
+        </div>
+
+        <div class="stat">
+            <strong>Students:</strong>
+            <%= students.length %>
+        </div>
+
+    </div>
+
+    <input class="search"
+           id="studentSearch"
+           type="search"
+           placeholder="Filter by name, roll or admission number..."
+           autocomplete="off">
+
+    <div class="muted">
+        Only already-filled numeric marks can be edited.
+    </div>
+
+</section>
+
+<form method="POST"
+      action="/admin/marks-edit/save"
+      id="marksCorrectionForm">
+
+    <input type="hidden" name="academicSession"
+           value="<%= selected.academicSession %>">
+
+    <input type="hidden" name="className"
+           value="<%= selected.className %>">
+
+    <input type="hidden" name="section"
+           value="<%= selected.section %>">
+
+    <input type="hidden" name="term"
+           value="<%= selected.term %>">
+
+    <% students.forEach((student, studentIndex) => { %>
+
+    <article class="student"
+        data-student-search="<%= `${student.name} ${student.rollNumber} ${student.admissionNumber}`.toLowerCase() %>">
+
+        <div class="student-head">
+
+            <div>
+                <div class="student-name">
+                    <%= studentIndex + 1 %>.
+                    <%= student.name || 'Unnamed Student' %>
+                </div>
+
+                <div class="student-meta">
+                    Roll: <%= student.rollNumber || '—' %>
+                    · Admission No.: <%= student.admissionNumber %>
+                    · Section: <%= student.section %>
+                </div>
+            </div>
+
+            <div class="student-meta">
+                <%= classes.find(c => c.value === selected.className)?.label || selected.className %>
+                · Term <%= selected.term %>
+            </div>
+
+        </div>
+
+        <div class="exam-wrap">
+
+            <table class="marks-table">
+
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+
+                        <% examGroups[selected.term].forEach(exam => { %>
+                            <th><%= examLabels[exam] %></th>
+                        <% }) %>
+
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                <% subjects.forEach(subject => { %>
+
+                    <tr>
+                        <td><strong><%= subject.label %></strong></td>
+
+                        <% examGroups[selected.term].forEach(exam => {
+
+                            const record = student.exams[exam];
+
+                            const canEdit =
+                                !!record &&
+                                Object.prototype.hasOwnProperty.call(record, subject.key) &&
+                                record[subject.key] !== null &&
+                                record[subject.key] !== undefined &&
+                                subject.exams[exam];
+
+                            const value = canEdit ? record[subject.key] : null;
+                            const max = subject.exams[exam]?.max;
+
+                        %>
+
+                        <td>
+
+                            <% if (canEdit) { %>
+
+                                <input type="number"
+                                    name="marks[<%= student.admissionNumber %>][<%= exam %>][<%= subject.key %>]"
+                                    value="<%= value %>"
+                                    min="<%= subject.exams[exam].min ?? 0 %>"
+                                    <% if (max !== null && max !== undefined) { %>
+                                        max="<%= max %>"
+                                    <% } %>
+                                    step="any"
+                                    inputmode="decimal"
+                                    data-original="<%= value %>"
+                                    aria-label="<%= student.name %> <%= subject.label %> <%= examLabels[exam] %>">
+
+                                <span class="max">
+                                    out of <%= max ?? 'schema limit' %>
+                                </span>
+
+                            <% } else { %>
+
+                                <span class="not-filled">
+                                    <%= record ? 'Not entered' : 'No exam record' %>
+                                </span>
+
+                            <% } %>
+
+                        </td>
+
+                        <% }) %>
+
+                    </tr>
+
+                <% }) %>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </article>
+
+    <% }) %>
+
+    <div class="savebar">
+        <span class="hint">
+            Changed inputs are highlighted.
+        </span>
+
+        <button class="btn" type="submit">
+            Save Corrected Marks
+        </button>
+    </div>
+
+</form>
+
+<% } else if (selected.academicSession &&
+              selected.className &&
+              selected.section &&
+              !loadError &&
+              sessionEditable) { %>
+
+    <div class="empty">
+        No active students found for this session, class and section.
+    </div>
+
+<% } else if (selected.academicSession &&
+              selected.className &&
+              selected.section &&
+              !sessionEditable) { %>
+
+    <div class="empty">
+        This academic session is locked.
+    </div>
+
+<% } else if (selected.academicSession &&
+              selected.className &&
+              !selected.section &&
+              sections.length) { %>
+
+    <div class="empty">
+        Choose a section, then click Load Students / Marks.
+    </div>
+
+<% } %>
+
+</main>
+
+<script>
+
+// IMPORTANT:
+// No AJAX or fetch request.
+// The existing GET route reloads the page and supplies sections.
+
+const filterForm = document.getElementById('filterForm');
+
+const sessionSelect = document.getElementById('academicSession');
+const classSelect = document.getElementById('className');
+const sectionSelect = document.getElementById('section');
+const sectionHelp = document.getElementById('sectionHelp');
+
+// Reload page whenever session or class changes.
+// Backend will calculate and render the correct section list.
+
+function reloadSectionOptions() {
+
+    if (!sessionSelect.value || !classSelect.value) {
+        sectionSelect.innerHTML =
+            '<option value="">Select session and class first</option>';
+        return;
+    }
+
+    sectionSelect.innerHTML =
+        '<option value="">Loading sections...</option>';
+
+    sectionSelect.disabled = true;
+
+    if (sectionHelp) {
+        sectionHelp.textContent = 'Loading sections from the database...';
+    }
+
+    // Clear previous section to avoid selecting the wrong class section.
+    sectionSelect.value = '';
+
+    // Submit the existing GET form.
+    filterForm.requestSubmit();
+}
+
+sessionSelect.addEventListener('change', reloadSectionOptions);
+classSelect.addEventListener('change', reloadSectionOptions);
+
+// Mark changed marks.
+document.querySelectorAll('.marks-table input[type="number"]')
+.forEach(input => {
+
+    input.addEventListener('input', () => {
+
+        input.classList.toggle(
+            'changed',
+            input.value !== input.dataset.original
+        );
+
+    });
+
+});
+
+// Student search.
+const search = document.getElementById('studentSearch');
+
+if (search) {
+
+    search.addEventListener('input', () => {
+
+        const value = search.value.trim().toLowerCase();
+
+        document.querySelectorAll('.student').forEach(card => {
+
+            card.hidden =
+                !card.dataset.studentSearch.includes(value);
+
+        });
+
+    });
+
+}
+
+// Save validation.
+const form = document.getElementById('marksCorrectionForm');
+
+if (form) {
+
+    form.addEventListener('submit', event => {
+
+        const inputs = [
+            ...form.querySelectorAll('input[data-original]')
+        ];
+
+        const changed = inputs.filter(input =>
+            input.value !== input.dataset.original
+        );
+
+        if (!changed.length) {
+
+            event.preventDefault();
+            alert('No marks have been changed.');
+            return;
+
+        }
+
+        if (!confirm(
+            `You are correcting ${changed.length} filled mark(s). Continue?`
+        )) {
+
+            event.preventDefault();
+            return;
+
+        }
+
+        inputs.forEach(input => {
+
+            if (input.value === input.dataset.original) {
+                input.disabled = true;
+            }
+
+        });
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>

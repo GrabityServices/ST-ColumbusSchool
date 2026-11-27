@@ -22,6 +22,7 @@ const class6Controller=require('../controllers/class6.controllers.js')
 const class7Controller=require('../controllers/class7.controllers.js')
 const class8Controller=require('../controllers/class8.controllers.js')
 const verifyEdit = require('../middleware/verifyEdit.js')
+const recordMarksEditAudit = require('../utils/marksEditAudit');
 
 // DBs
 // Nursery
@@ -1689,8 +1690,6 @@ marksheet.route("/edit/search/for").get(
 marksheet.route("/edit/:admissionNumber").post(
     verifyEdit,requireMarksEditOTP,
     async (req, res) => {
-        console.log(req.body)
-
         try {
 
             const admissionNumber =
@@ -1920,11 +1919,27 @@ marksheet.route("/edit/:admissionNumber").post(
             }
 
 
+            // Build a before/after audit map from the exact fields submitted.
+            const changedFields = {};
+            for (const [field, nextValue] of Object.entries(updates)) {
+                const previousValue = existingStudent.get(field);
+                const normalizedNext = nextValue === undefined ? null : nextValue;
+                const normalizedPrevious = previousValue === undefined ? null : previousValue;
+                if (String(normalizedPrevious) !== String(normalizedNext)) {
+                    changedFields[field] = { before: normalizedPrevious, after: normalizedNext };
+                }
+            }
+
+            if (!Object.keys(changedFields).length) {
+                return res.status(200).json({
+                    success: true,
+                    message: "No marks were changed.",
+                    redirect: `/marksheet/edit/search/for?class=${encodeURIComponent(className)}&admissionNumber=${encodeURIComponent(admissionNumber)}&examType=${encodeURIComponent(examType)}`
+                });
+            }
+
             // ==============================================
             // UPDATE STUDENT
-            //
-            // $set will automatically CREATE a field
-            // if that field is missing in MongoDB.
             // ==============================================
 
             const updatedStudent =
@@ -1963,10 +1978,23 @@ marksheet.route("/edit/:admissionNumber").post(
             }
 
 
+            // Permanent audit trail: authenticated account + unique ID + affected admission.
+            recordMarksEditAudit({
+                userId: req.user.id,
+                uniqId: req.user.uniqId,
+                name: req.user.name,
+                email: req.user.email,
+                admissionNumber,
+                studentName: updatedStudent.name,
+                className,
+                examType,
+                changedFields,
+                ip: req.ip,
+                userAgent: req.get("user-agent")
+            });
+
             console.log(
-
                 "======================================"
-
             );
 
             console.log(
@@ -2009,9 +2037,11 @@ marksheet.route("/edit/:admissionNumber").post(
             // SUCCESS
             // ==============================================
 
-            return res.redirect(
-                `/marksheet/edit/search/for?class=${encodeURIComponent(className)}&admissionNumber=${encodeURIComponent(admissionNumber)}&examType=${encodeURIComponent(examType)}`
-            );
+            return res.status(200).json({
+                success: true,
+                message: `Successfully updated ${Object.keys(changedFields).length} mark field(s).`,
+                redirect: `/marksheet/edit/search/for?class=${encodeURIComponent(className)}&admissionNumber=${encodeURIComponent(admissionNumber)}&examType=${encodeURIComponent(examType)}`
+            });
 
 
         } catch (error) {
