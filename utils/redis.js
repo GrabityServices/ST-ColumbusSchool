@@ -144,179 +144,43 @@ async function deleteEditOtp(email) {
 
 
 // ============================================================
-// NEW MARKS EDIT VERIFICATION OTP
+// MARKS EDIT SUBMISSION OTP
 // ============================================================
 
-const MARKS_EDIT_OTP_PREFIX =
-    "marks_edit_verification:";
+const MARKS_EDIT_OTP_PREFIX = "marks_edit_verification:";
+const MARKS_EDIT_OTP_EXPIRY = 300;
 
-const MARKS_EDIT_OTP_EXPIRY =
-    300; // 5 minutes
-
-
-
-/*
-|--------------------------------------------------------------------------
-| Store Marks Edit Verification
-|--------------------------------------------------------------------------
-|
-| Stores:
-|
-| OTP
-| Teacher/Admin information
-| Student information
-| Exam information
-|
-*/
-
-// ============================================================
-// MARKS EDIT VERIFICATION OTP
-// ============================================================
-
-async function storeMarksEditOTP(
-    challengeId,
-    otp
-) {
-
-    const key =
-        `${MARKS_EDIT_OTP_PREFIX}${challengeId}`;
-
-
-    const data = {
-
-        otp:
-            String(otp).trim(),
-
-        createdAt:
-            new Date().toISOString()
-
-    };
-
-
-    await client.set(
-        key,
-        JSON.stringify(data),
-        {
-            EX:
-                MARKS_EDIT_OTP_EXPIRY
-        }
-    );
-
-
-    console.log(
-        "Marks edit OTP stored successfully"
-    );
-
-
+async function storeMarksEditOTP(challengeId, payload) {
+    const key = `${MARKS_EDIT_OTP_PREFIX}${challengeId}`;
+    await client.set(key, JSON.stringify(payload), { EX: MARKS_EDIT_OTP_EXPIRY });
     return true;
 }
 
-
-async function getMarksEditOTP(
-    challengeId
-) {
-
-    const key =
-        `${MARKS_EDIT_OTP_PREFIX}${challengeId}`;
-
-
-    const data =
-        await client.get(key);
-
-
-    if (!data) {
-
-        return null;
-
-    }
-
-
-    return JSON.parse(data);
-
+async function getMarksEditOTP(challengeId) {
+    const data = await client.get(`${MARKS_EDIT_OTP_PREFIX}${challengeId}`);
+    return data ? JSON.parse(data) : null;
 }
 
-
-async function deleteMarksEditOTP(
-    challengeId
-) {
-
-    const key =
-        `${MARKS_EDIT_OTP_PREFIX}${challengeId}`;
-
-
-    await client.del(key);
-
-}
-// ============================================================
-// GET MARKS EDIT OTP
-// ============================================================
-
-async function getMarksEditOTP(
-    challengeId
-) {
-
-    try {
-
-        const key =
-            `${MARKS_EDIT_OTP_PREFIX}${challengeId}`;
-
-
-        const data =
-            await client.get(key);
-
-
-        if (!data) {
-
-            return null;
-
-        }
-
-
-        return JSON.parse(data);
-
-    } catch (error) {
-
-        console.error(
-            "Error getting marks edit OTP:",
-            error
-        );
-
-        throw error;
-
-    }
+async function incrementMarksEditOTPAttempts(challengeId) {
+    const key = `${MARKS_EDIT_OTP_PREFIX}${challengeId}:attempts`;
+    const attempts = await client.incr(key);
+    if (attempts === 1) await client.expire(key, MARKS_EDIT_OTP_EXPIRY);
+    return Number(attempts);
 }
 
-
-// ============================================================
-// DELETE MARKS EDIT OTP
-// ============================================================
-
-async function deleteMarksEditOTP(
-    challengeId
-) {
-
-    try {
-
-        const key =
-            `${MARKS_EDIT_OTP_PREFIX}${challengeId}`;
-
-
-        await client.del(key);
-
-
-    } catch (error) {
-
-        console.error(
-            "Error deleting marks edit OTP:",
-            error
-        );
-
-        throw error;
-
-    }
+async function deleteMarksEditOTP(challengeId) {
+    await client.del([
+        `${MARKS_EDIT_OTP_PREFIX}${challengeId}`,
+        `${MARKS_EDIT_OTP_PREFIX}${challengeId}:attempts`
+    ]);
 }
 
-
+async function consumeMarksEditOTP(challengeId) {
+    const key = `${MARKS_EDIT_OTP_PREFIX}${challengeId}`;
+    const data = await client.getDel(key);
+    await client.del(`${MARKS_EDIT_OTP_PREFIX}${challengeId}:attempts`);
+    return data ? JSON.parse(data) : null;
+}
 
 // ============================================================
 // EXPORT
@@ -337,6 +201,8 @@ module.exports = {
     // NEW marks edit verification
     storeMarksEditOTP,
     getMarksEditOTP,
-    deleteMarksEditOTP
+    incrementMarksEditOTPAttempts,
+    deleteMarksEditOTP,
+    consumeMarksEditOTP
 
 };

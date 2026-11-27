@@ -18,6 +18,8 @@ const { adminManagment } = require("./routes/adminRoutes.js");
 const handleAdmissionForm = require("./handler/handelAdmissionForm.js");
 const Admission = require("./models/admission.js");
 const Feestuct = require("./models/feeStructure.js");
+const adminMarksEditRoutes =
+    require("./routes/adminMarksEditRoutes.js");
 const Contact = require("./models/contact.js");
 
 const {
@@ -85,6 +87,7 @@ app.use(uniqueUser);
     app.use("/stcolumbus/jaj/ekdara/admin", checkAdmin, adminroute);
     app.use("/stcolumbus/admin/manage", adminManagment);
     app.use("/data",checkAdmin,checkAdminAsSuperadmin, exportRoutes);
+    app.use("/admin/marks-edit",checkAdmin, adminMarksEditRoutes);
 
 
 app.use("/marksheet",checkAdmin , marksheet);

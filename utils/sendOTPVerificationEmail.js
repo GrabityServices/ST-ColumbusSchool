@@ -1,88 +1,43 @@
-const sendEmail =
-    require("../mail/user.mailtrap");
 
+const sendEmail = require("../mail/user.mailtrap");
+const TEMPLATE = require("../mail/marksEditVerificationEmail");
 
-const MARKS_EDIT_VERIFICATION_EMAIL_TEMPLATE =
-    require("../mail/marksEditVerificationEmail");
-
-
-async function sendOTPVerificationEmail({
-
-    otp,
-
-    teacherId,
-
-    studentId,
-
-    email =
-        "dilraj85410@gmail.com"
-
-}) {
-
-    try {
-
-        const message =
-            MARKS_EDIT_VERIFICATION_EMAIL_TEMPLATE
-
-                .replaceAll(
-                    "{verificationCode}",
-                    String(otp)
-                )
-
-                .replaceAll(
-                    "{teacherId}",
-                    String(teacherId)
-                )
-
-                .replaceAll(
-                    "{studentId}",
-                    String(studentId)
-                );
-
-
-        const response =
-            await sendEmail(
-
-                message,
-
-                "Marks Editing Verification OTP",
-
-                "MARKS_EDIT_SECURITY",
-
-                email
-
-            );
-
-
-        if (!response) {
-
-            throw new Error(
-                "Unable to send verification email."
-            );
-
-        }
-
-
-        console.log(
-            "Marks edit OTP email sent."
-        );
-
-
-        return true;
-
-    } catch (error) {
-
-        console.error(
-            "OTP email error:",
-            error.message
-        );
-
-        throw error;
-
-    }
-
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[char]));
 }
 
+async function sendOTPVerificationEmail({ otp, teacherId, teacherName, studentId, className, examType }) {
+    const recipient = String(
+        process.env.MARKS_EDIT_OTP_EMAIL || process.env.GMAIL_USER || ""
+    ).trim();
 
-module.exports =
-    sendOTPVerificationEmail;
+    if (!recipient) {
+        throw new Error("Set MARKS_EDIT_OTP_EMAIL or GMAIL_USER in .env before enabling marks editing.");
+    }
+
+    const replacements = {
+        "{verificationCode}": escapeHtml(otp),
+        "{teacherId}": escapeHtml(teacherId),
+        "{teacherName}": escapeHtml(teacherName),
+        "{studentId}": escapeHtml(studentId),
+        "{className}": escapeHtml(className),
+        "{examType}": escapeHtml(examType)
+    };
+
+    let message = TEMPLATE;
+    for (const [token, value] of Object.entries(replacements)) message = message.replaceAll(token, value);
+
+    const sent = await sendEmail(
+        message,
+        "Marks Editing OTP — St. Columbus Public School",
+        "MARKS_EDIT_SECURITY",
+        recipient
+    );
+    if (!sent) throw new Error("Unable to send marks-edit OTP to the configured administrator email.");
+    return { recipient };
+}
+
+module.exports = sendOTPVerificationEmail;
+

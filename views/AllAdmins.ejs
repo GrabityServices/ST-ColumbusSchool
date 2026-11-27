@@ -818,7 +818,7 @@
           <strong>Class-wise Marks</strong><small>View marks by class</small>
           <span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span>
         </a>
-
+        
         <% if (data[0] && data[0].uniqId && data[0].uniqId.charAt(1) === 'E') { %>
           <a class="exam-tool-card" href="/marksheet/new/mark-fill"><span class="exam-tool-icon"><i class="fa-solid fa-pen-to-square"></i></span><strong>Fill Marks</strong><small>Enter marks using the new workflow</small><span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span></a>
           <a class="exam-tool-card" href="/marksheet"><span class="exam-tool-icon"><i class="fa-solid fa-clock-rotate-left"></i></span><strong>Old Marks Entry</strong><small>Use the previous marks-entry page</small><span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span></a>
@@ -835,7 +835,23 @@
         <a class="exam-tool-card" href="/data/admin/export"><span class="exam-tool-icon"><i class="fa-solid fa-file-pdf"></i></span><strong>Export Collections   </strong><small>Export data from various collections</small><span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span></a>
        
       </div>
+<div>
+      <% if (supAd) { %>
+<a class="exam-tool-card" href="/admin/marks-edit">
+    <span class="exam-tool-icon">
+        <i class="fa-solid fa-pen-to-square"></i>
+    </span>
+    <strong>Admin Marks Correction</strong>
+    <small>Correct already-entered student marks</small>
+    <span class="exam-tool-action">
+        Open tool <i class="fa-solid fa-arrow-right"></i>
+    </span>
+</a>
+<% } %>
+</div>
     </section>
+
+    
 
     </main>
   </div>

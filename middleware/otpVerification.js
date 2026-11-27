@@ -2,307 +2,84 @@ const {
     createMarksEditOTP,
     verifyMarksEditOTP
 } = require("../utils/marksEditOtpService");
+const sendOTPVerificationEmail = require("../utils/sendOTPVerificationEmail");
 
-
-const sendOTPVerificationEmail =
-    require("../utils/sendOTPVerificationEmail");
-
-
-// ============================================================
-// MARKS EDIT OTP MIDDLEWARE
-// ============================================================
-//
-// FIRST REQUEST
-//
-// POST /marksheet/edit/:admissionNumber
-//
-// No:
-//      otpChallengeId
-//      otp
-//
-//      ↓
-//
-// Generate OTP
-// Send OTP email
-// Return 202
-//
-//
-//
-// SECOND REQUEST
-//
-// POST /marksheet/edit/:admissionNumber
-//
-// Has:
-//      otpChallengeId
-//      otp
-//
-//      ↓
-//
-// Verify ONLY OTP
-//
-//      ↓
-//
-// Correct → next()
-// Wrong   → 401
-//
-// ============================================================
-
-
-async function requireMarksEditOTP(
-    req,
-    res,
-    next
-) {
-
+async function requireMarksEditOTP(req, res, next) {
     try {
+        const admissionNumber = String(req.params?.admissionNumber || "").trim();
+        const bodyAdmissionNumber = String(req.body?.studentId || "").trim();
+        const className = String(req.body?.class || "").trim();
+        const examType = String(req.body?.examType || "").trim();
 
-        // =====================================================
-        // STUDENT ID
-        // =====================================================
-        //
-        // This is still required by the SAVE route.
-        //
-        // It is NOT used for OTP verification.
-        //
-
-        const studentId =
-            String(
-                req.body?.studentId || ""
-            ).trim();
-
-
-        if (!studentId) {
-
-            return res.status(400).json({
-
-                success: false,
-
-                message:
-                    "Student ID is required."
-
-            });
-
+        if (!admissionNumber || bodyAdmissionNumber !== admissionNumber) {
+            return res.status(400).json({ success: false, message: "Student admission number is missing or does not match the edit URL." });
+        }
+        if (!className || !examType) {
+            return res.status(400).json({ success: false, message: "Class and examination are required." });
+        }
+        if (!req.user?.id || !req.user?.uniqId || !req.user?.email) {
+            return res.status(401).json({ success: false, message: "Please sign in again before editing marks." });
         }
 
+        const challengeId = String(req.body?.otpChallengeId || "").trim();
+        const enteredOTP = String(req.body?.otp || "").trim();
 
-        // =====================================================
-        // OTP DATA
-        // =====================================================
-
-        const challengeId =
-            String(
-                req.body?.otpChallengeId || ""
-            ).trim();
-
-
-        const enteredOTP =
-            String(
-                req.body?.otp || ""
-            ).trim();
-
-
-        // =====================================================
-        // FIRST REQUEST
-        // =====================================================
-
-        if (
-            !challengeId ||
-            !enteredOTP
-        ) {
-
-            const challenge =
-                await createMarksEditOTP();
-
-
-            // =================================================
-            // SEND EMAIL
-            // =================================================
-            //
-            // Keep your existing email template.
-            //
-            // These extra values are passed only because
-            // your existing email function may use them.
-            //
-            // They are NOT used for OTP verification.
-            //
-
-            await sendOTPVerificationEmail({
-
-                otp:
-                    challenge.otp,
-
-                teacherId:
-                    req.user?.email || "",
-
-                studentId,
-
-                email:
-                    "dilraj85410@gmail.com"
-
+        if (!challengeId || !enteredOTP) {
+            const challenge = await createMarksEditOTP({
+                user: req.user, admissionNumber, className, examType, body: req.body
             });
 
-
-            console.log(
-                "======================================"
-            );
-
-            console.log(
-                "🔐 MARKS EDIT OTP SENT"
-            );
-
-            console.log(
-                "STUDENT ID:",
-                studentId
-            );
-
-            console.log(
-                "CHALLENGE:",
-                challenge.challengeId
-            );
-
-            console.log(
-                "EMAIL:",
-                "dilraj85410@gmail.com"
-            );
-
-            console.log(
-                "======================================"
-            );
-
-
-            // =================================================
-            // STOP
-            // =================================================
+            try {
+                const emailResult = await sendOTPVerificationEmail({
+                    otp: challenge.otp,
+                    teacherId: req.user.uniqId,
+                    teacherName: req.user.name,
+                    studentId: admissionNumber,
+                    className,
+                    examType
+                });
+                console.info("Marks-edit OTP sent", {
+                    teacherUniqId: req.user.uniqId,
+                    admissionNumber, className, examType,
+                    recipient: emailResult.recipient
+                });
+            } catch (emailError) {
+                const { deleteMarksEditOTP } = require("../utils/redis");
+                await deleteMarksEditOTP(challenge.challengeId);
+                throw emailError;
+            }
 
             return res.status(202).json({
-
                 success: false,
-
-                verificationRequired:
-                    true,
-
-                message:
-                    "OTP sent to verification email.",
-
-                otpChallengeId:
-                    challenge.challengeId,
-
-                expiresIn:
-                    challenge.expiresIn
-
+                verificationRequired: true,
+                message: "A verification OTP has been sent to the school administrator.",
+                otpChallengeId: challenge.challengeId,
+                expiresIn: challenge.expiresIn
             });
-
         }
 
-
-        // =====================================================
-        // SECOND REQUEST
-        // =====================================================
-        //
-        // ONLY OTP + CHALLENGE ARE CHECKED.
-        //
-
-        const verification =
-            await verifyMarksEditOTP({
-
-                challengeId,
-
-                otp:
-                    enteredOTP
-
-            });
-
-
-        // =====================================================
-        // OTP FAILED
-        // =====================================================
-
-        if (!verification.success) {
-
-            console.log(
-                "======================================"
-            );
-
-            console.log(
-                "❌ MARKS EDIT OTP FAILED"
-            );
-
-            console.log(
-                "REASON:",
-                verification.message
-            );
-
-            console.log(
-                "======================================"
-            );
-
-
-            return res.status(401).json({
-
-                success: false,
-
-                verificationRequired:
-                    true,
-
-                message:
-                    verification.message
-
-            });
-
-        }
-
-
-        // =====================================================
-        // OTP SUCCESS
-        // =====================================================
-
-        console.log(
-            "======================================"
-        );
-
-        console.log(
-            "✅ MARKS EDIT OTP VERIFIED"
-        );
-
-        console.log(
-            "STUDENT ID:",
-            studentId
-        );
-
-        console.log(
-            "======================================"
-        );
-
-
-        // =====================================================
-        // ALLOW SAVE ROUTE
-        // =====================================================
-
-        return next();
-
-
-    } catch (error) {
-
-        console.error(
-            "❌ Marks edit OTP middleware error:",
-            error
-        );
-
-
-        return res.status(500).json({
-
-            success: false,
-
-            message:
-                "Unable to process OTP verification."
-
+        const verification = await verifyMarksEditOTP({
+            challengeId, otp: enteredOTP, user: req.user,
+            admissionNumber, className, examType, body: req.body
         });
 
-    }
+        if (!verification.success) {
+            return res.status(401).json({
+                success: false,
+                verificationRequired: true,
+                message: verification.message
+            });
+        }
 
+        req.marksEditOtpVerified = true;
+        return next();
+    } catch (error) {
+        console.error("Marks edit OTP middleware error:", error.message);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to send or verify the marks-edit OTP. Check administrator email configuration."
+        });
+    }
 }
 
-
-module.exports = {
-    requireMarksEditOTP
-};
+module.exports = { requireMarksEditOTP };
