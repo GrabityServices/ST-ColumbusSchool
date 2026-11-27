@@ -139,6 +139,6 @@ vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
 # Assets
-assets/
-assets/**/*
-assets_backup_20261127_173625/
+# assets/
+# assets/**/*
+# assets_backup_20261127_173625/
