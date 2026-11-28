@@ -242,7 +242,7 @@
         <span>ID: <%= loggedInAdmin.uniqId %></span>
 
         <small>
-          <%= (jwtData.role || (supAd ? 'superadmin' : 'editor')).toUpperCase() %>
+          <%= isSuperAdmin ? 'Super Admin' : isEditor ? 'Editor' : 'Asst. Teacher' %>
         </small>
       </div>
 
@@ -435,51 +435,174 @@
         </div>
       </section>
     <!-- FIRST SECTION -->
-    <section class="first-section admin-tab-panel" id="panel-admins" role="tabpanel" aria-labelledby="tab-admins" data-panel="admins" hidden>
-      <h2>Admins Accounts</h2>
-      <div class="card-container">
-      <% if (!Array.isArray(data) || data.length === 0) { %>
-        <p>No admins found.</p>
-        <% } else { %> <% data.forEach(admin=> { %>
-        <div class="admin-card">
-          <img  src="<%= admin.img %>" alt="<%= admin.name %>'s avatar" />
-          <div class="admin-details">
-            <p><strong>Name:</strong><%= admin.name %></p>
-            <p><strong>Email:</strong><%= admin.email %></p>
-            <p><strong>Unique ID:</strong><%= admin.uniqId %></p>
-            <p><strong>Role :</strong><%= admin.role.toUpperCase() %></p>
-            <p><strong>Blocked:</strong><%= admin.blocked ? "Yes" : "No" %></p>
-            <p><strong>Last Login:</strong><%= admin.lastLogin %></p>
-          </div>
-          <div class="btns">
-            <% if(supAd) {%> <% if(admin.role=="superadmin" ){%>
-              <button type="submit"onclick="location.href='/stcolumbus/jaj/ekdara/admin/update/img/<%= admin._id %>'" style="display: <%= admin.uniqId === '1111D' ? 'none' : '' %>" class="link-btn">Update Img</button>
-              <button type="submit" onclick="location.href='/stcolumbus/jaj/ekdara/admin/update/det/<%= admin._id %>'" style="display: <%= admin.uniqId === '1111D' ? 'none' : '' %>" class="link-btn">Update Details</button>
+    
+<section class="first-section admin-tab-panel"
+    id="panel-admins"
+    role="tabpanel"
+    aria-labelledby="tab-admins"
+    data-panel="admins"
+    hidden>
 
-            <% } %> <%
-             if(admsc>1&& admin.role!="superadmin" ) {%>
+    <h2>Admins Accounts</h2>
 
-             <button
-             style="display: <%= admin.uniqId === '1111D' ? 'none' : '' %>"
-    type="button"
-    onclick="location.href='/stcolumbus/jaj/ekdara/admin/delete/<%= admin._id %>'"
-    class="link-btn"
->
-    Delete Admin
-</button>
-              <button type="submit" style="display: <%= admin.uniqId === '1111D' ? 'none' : '' %>" onclick="location.href='/stcolumbus/jaj/ekdara/admin/update/det/superadmin/<%= admin._id %>'"class="link-btn">Update Access Control Or Block Admin</button>
-            <% }else if(superAdminCount>1){%>
-              <button type="submit" style="display: <%= admin.uniqId === '1111D' ? 'none' : '' %>" onclick="location.href='/stcolumbus/jaj/ekdara/admin/delete/<%= admin._id %>'" class="link-btn">Delete Admin</button>
-              <button type="submit" style="display: <%= admin.uniqId === '1111D' ? 'none' : '' %>" onclick="location.href='/stcolumbus/jaj/ekdara/admin/update/det/superadmin/<%= admin._id %>'" class="link-btn">Update Access Control Or Block Admin</button>
-            <%} %> <% }else{%>
-              <button type="submit" onclick="location.href='/stcolumbus/jaj/ekdara/admin/update/img/<%= admin._id %>'" class="link-btn">Update Img</button>
-              <button type="submit" onclick="location.href='/stcolumbus/jaj/ekdara/admin/update/det/<%= admin._id %>'" class="link-btn">Update Details</button>
-              <%} %>
-            </div>
-          </div>
-      <% }) %> <% } %>
-      </div>
-    </section>
+    <a class="exam-tool-card exam-card-blue"
+       href="/stcolumbus/admin/manage/signup">
+
+        <span class="exam-tool-icon">
+            <i class="fa-solid fa-user-plus"></i>
+        </span>
+
+        <strong>Add Admin</strong>
+        <small>Add new Admin</small>
+
+        <span class="exam-tool-action">
+            Open tool <i class="fa-solid fa-arrow-right"></i>
+        </span>
+    </a>
+
+    <div class="card-container">
+
+        <% if (!Array.isArray(data) || data.length === 0) { %>
+
+            <p>No admins found.</p>
+
+        <% } else { %>
+
+            <% data.forEach(admin => { %>
+
+                <div class="admin-card">
+
+                    <img
+                        src="<%= admin.img %>"
+                        alt="<%= admin.name %>'s avatar"
+                    />
+
+                    <div class="admin-details">
+
+                        <p>
+                            <strong>Name:</strong>
+                            <%= admin.name %>
+                        </p>
+
+                        <p>
+                            <strong>Email:</strong>
+                            <%= admin.email %>
+                        </p>
+
+                        <p>
+                            <strong>Unique ID:</strong>
+                            <%= admin.uniqId %>
+                        </p>
+
+                        <p>
+                            <strong>Role:</strong>
+                            <%= admin.role.toUpperCase() %>
+                        </p>
+
+                        <p>
+                            <strong>Blocked:</strong>
+                            <%= admin.blocked ? "Yes" : "No" %>
+                        </p>
+
+                        <p>
+                            <strong>Last Login:</strong>
+                            <%= admin.lastLogin %>
+                        </p>
+
+                    </div>
+
+                    <div class="btns">
+
+                        <% if (supAd) { %>
+
+                            <% if (admin.role === "superadmin") { %>
+
+                                <!-- SUPER ADMIN: OWN PROFILE ONLY -->
+
+                                <% if (
+                                    currentAdminId &&
+                                    admin.uniqId.toString() === currentAdminId.toString() &&
+                                    admin.uniqId !== "1111D"
+                                ) { %>
+
+                                    <button
+                                        type="button"
+                                        onclick="location.href='/stcolumbus/jaj/ekdara/admin/update/img/<%= admin._id %>'"
+                                        class="link-btn">
+                                        Update My Image
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onclick="location.href='/stcolumbus/jaj/ekdara/admin/update/det/<%= admin._id %>'"
+                                        class="link-btn">
+                                        Update My Details
+                                    </button>
+
+                                <% } %>
+
+                            <% } %>
+
+
+                            <!-- ADMIN MANAGEMENT -->
+
+                            <% if (admin.uniqId !== "1111D") { %>
+
+                                <% if (
+                                    (admsc > 1 && admin.role !== "superadmin") ||
+                                    (admin.role === "superadmin" && superAdminCount > 1)
+                                ) { %>
+
+                                    <button
+                                        type="button"
+                                        onclick="location.href='/stcolumbus/jaj/ekdara/admin/delete/<%= admin._id %>'"
+                                        class="link-btn">
+                                        Delete Admin
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onclick="location.href='/stcolumbus/jaj/ekdara/admin/update/det/superadmin/<%= admin._id %>'"
+                                        class="link-btn">
+                                        Update Access Control Or Block Admin
+                                    </button>
+
+                                <% } %>
+
+                            <% } %>
+
+
+                        <% } else { %>
+
+                            <!-- NORMAL ADMIN PROFILE UPDATE -->
+
+                            <button
+                                type="button"
+                                onclick="location.href='/stcolumbus/jaj/ekdara/admin/update/img/<%= admin._id %>'"
+                                class="link-btn">
+                                Update Img
+                            </button>
+
+                            <button
+                                type="button"
+                                onclick="location.href='/stcolumbus/jaj/ekdara/admin/update/det/<%= admin._id %>'"
+                                class="link-btn">
+                                Update Details
+                            </button>
+
+                        <% } %>
+
+                    </div>
+
+                </div>
+
+            <% }) %>
+
+        <% } %>
+
+    </div>
+
+</section>
 
     <!-- SECOND SECTION -->
     <% if (canManageWebsite) { %><section class="second-section admin-tab-panel" id="panel-leadership" role="tabpanel" aria-labelledby="tab-leadership" data-panel="leadership" hidden>

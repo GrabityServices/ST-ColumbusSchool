@@ -96,7 +96,9 @@ async function handleStAdmin(req, res) {
       fees,
       admsc: Admin.length,
       videoEmbed,
-      jwtData
+      jwtData,
+      currentAdminId: jwtData.uniqId, // Pass the current admin's uniqId to the template
+      
     });
   } else {
     Admin.forEach((member) => {
@@ -110,7 +112,8 @@ async function handleStAdmin(req, res) {
           supId: undefined,
           fees,
           videoEmbed,
-          jwtData
+          jwtData,
+          currentAdminId: jwtData.uniqId, // Pass the current admin's uniqId to the template
         });
       }
     });
