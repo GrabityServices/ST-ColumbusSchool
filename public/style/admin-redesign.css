@@ -1634,3 +1634,247 @@ body > header.header {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* ==========================================================
+   MOBILE-FIRST NAVIGATION PATCH
+   Fixes real-device viewport scaling and keeps account actions
+   visible without scrolling through the page.
+   ========================================================== */
+
+/* The browser should use the device's actual CSS viewport. */
+html { -webkit-text-size-adjust: 100%; }
+
+@media (max-width: 760px) {
+  html, body {
+    width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+  }
+
+  body > header.header {
+    position: relative;
+    width: 100%;
+    min-height: 60px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px !important;
+  }
+
+  .page-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 16px !important;
+    letter-spacing: -.45px;
+  }
+
+  .header-nav {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: none;
+    gap: 6px;
+  }
+
+  .header-nav .head-btn {
+    min-height: 38px;
+    padding: 8px 10px !important;
+    border-radius: 10px !important;
+    font-size: 11px !important;
+    white-space: nowrap;
+  }
+
+  .admin-app-layout {
+    display: flex !important;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+  }
+
+  /* Sidebar becomes a compact navigation area above the content. */
+  .admin-sidebar {
+    position: relative !important;
+    inset: auto !important;
+    z-index: 30;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    display: flex !important;
+    flex-direction: column;
+    gap: 9px;
+    padding: 10px 12px 11px !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--ui-line) !important;
+    background: rgba(255, 254, 250, .98) !important;
+    box-shadow: 0 4px 14px rgba(32, 43, 39, .045);
+  }
+
+  .sidebar-heading { display: none !important; }
+
+  /* Two-column navigation: all options visible without tiny scroll tabs. */
+  .admin-tab-nav {
+    width: 100%;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 7px;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  .sidebar-group-label {
+    display: block !important;
+    grid-column: 1 / -1;
+    margin: 5px 2px 0 !important;
+    padding: 0 2px;
+    color: #89948a !important;
+    font-size: 9px !important;
+    line-height: 1.3;
+    letter-spacing: 1.25px !important;
+  }
+
+  .sidebar-group-label:first-child { margin-top: 0 !important; }
+
+  .admin-tab-button {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 46px !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 9px;
+    padding: 10px 11px !important;
+    border: 1px solid #e5e8df !important;
+    border-radius: 12px !important;
+    background: #fffefa !important;
+    color: #46534d !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    line-height: 1.25;
+    white-space: normal;
+    text-align: left;
+  }
+
+  .admin-tab-button i {
+    width: 18px;
+    flex: 0 0 18px;
+    font-size: 14px !important;
+  }
+
+  .admin-tab-button span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-tab-button.is-active {
+    border-color: #c9dfce !important;
+    background: #eaf3e9 !important;
+    box-shadow: inset 3px 0 0 var(--ui-primary) !important;
+    color: var(--ui-primary-dark) !important;
+  }
+
+  /* Keep the profile and logout immediately below the navigation. */
+  .sidebar-footer.sidebar-account {
+    width: 100%;
+    min-height: 57px;
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 !important;
+    padding: 8px 10px !important;
+    border: 1px solid var(--ui-line) !important;
+    border-radius: 13px !important;
+    background: #f7f8f1 !important;
+  }
+
+  .sidebar-account-info { min-width: 0; }
+  .sidebar-account-avatar {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px;
+    flex-basis: 36px;
+  }
+  .sidebar-account-text strong {
+    max-width: min(58vw, 230px) !important;
+    font-size: 11px !important;
+  }
+  .sidebar-account-text span { font-size: 10px !important; }
+  .sidebar-account-text small { font-size: 9px !important; }
+  .sidebar-logout-btn {
+    width: 40px !important;
+    height: 40px !important;
+    flex: 0 0 40px !important;
+    border-radius: 12px !important;
+  }
+
+  .admin-main {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 15px 12px 30px !important;
+  }
+
+  .admin-main > .admin-tab-panel:not(.overview-panel):not(.exams-panel) {
+    width: 100%;
+    padding: 16px 13px !important;
+    border-radius: 16px !important;
+  }
+
+  .exams-panel {
+    width: 100%;
+    padding: 17px 13px !important;
+    border-radius: 16px !important;
+  }
+
+  .exam-tool-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .exam-tool-card {
+    min-height: 158px !important;
+    padding: 13px !important;
+    border-radius: 14px !important;
+  }
+
+  .exam-tool-card strong { font-size: 12px !important; }
+  .exam-tool-card small { font-size: 10px !important; }
+  .exam-tool-action { font-size: 10px !important; }
+}
+
+@media (max-width: 390px) {
+  body > header.header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px !important;
+  }
+
+  .page-title { font-size: 16px !important; }
+  .header-nav { width: 100%; justify-content: flex-start; }
+  .header-nav .head-btn { min-height: 36px; }
+
+  .admin-sidebar { padding-inline: 10px !important; }
+  .admin-tab-button {
+    min-height: 44px !important;
+    gap: 7px;
+    padding: 9px !important;
+    font-size: 11px !important;
+  }
+  .admin-tab-button i { width: 16px; flex-basis: 16px; font-size: 13px !important; }
+  .admin-main { padding-inline: 10px !important; }
+  .overview-stat-grid { gap: 8px; }
+  .overview-stat { padding: 12px !important; }
+  .exam-tool-card { min-height: 150px !important; }
+}
+
+@media (max-width: 340px) {
+  .admin-tab-nav { grid-template-columns: 1fr; }
+  .sidebar-group-label { margin-top: 7px !important; }
+  .exam-tool-grid { grid-template-columns: 1fr !important; }
+}
