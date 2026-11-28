@@ -265,4 +265,4 @@ self.addEventListener("unhandledrejection", event => {
 });
 
 
-// changes
+// End of service worker code

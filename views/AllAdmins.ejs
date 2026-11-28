@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <title>All Admins</title>
-  <link rel="stylesheet" href="/style/admin.css" />
-  <link rel="stylesheet" href="/style/admin-tabs.css" /> <link rel="stylesheet" href="/style/admin-workspace-enhancements.css" />
+  <!-- <link rel="stylesheet" href="/style/admin.css" />
+  <link rel="stylesheet" href="/style/admin-tabs.css" /> 
+  <link rel="stylesheet" href="/style/admin-workspace-enhancements.css" />
+  <link rel="stylesheet" href="/style/admin-modern-minimal.css" /> -->
+  <link rel="stylesheet" href="/style/admin-redesign.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.0/css/all.min.css" integrity="sha512-ApSLB1Pd3/bZN8fWB/RG9YhN/7bd9Hkf3AGaE2mPfebjrxagjuBtx2GcgdqIlJkUzwylBo61r9Xa9NmgBI0swA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
   <script src="/script/admin.js" defer></script>
   <script src="/script/admin-tabs.js" defer></script> 
@@ -143,10 +146,17 @@
 
 </head>
 <body>
+<%
+  const sessionUniqId = String(jwtData?.uniqId || '');
+  const isSuperAdmin = Boolean(supAd);
+  const isEditor = !isSuperAdmin && sessionUniqId.charAt(1).toUpperCase() === 'E';
+  const isTeacher = !isSuperAdmin && !isEditor;
+  const canManageWebsite = isSuperAdmin || isEditor;
+%>
 
   <!-- HEADER -->
   <header class="header">
-    <h1 class="page-title"><% if(supAd){%>Admin <%}else{%>Editor <%} %>Dashboard</h1>
+    <h1 class="page-title"><%= isSuperAdmin ? "Admin" : (isEditor ? "Editor" : "Teacher") %> Dashboard</h1>
     <nav class="header-nav">
       <button onclick="location.href='/'" class="head-btn" title="Open website">
         <i class="fa-solid fa-house"></i><span> Website</span>
@@ -170,39 +180,35 @@
           <i class="fa-solid fa-grid-2" aria-hidden="true"></i><span>Dashboard</span>
         </button>
 
-        <span class="sidebar-group-label">WEBSITE MANAGEMENT</span>
-        <button class="admin-tab-button" id="tab-leadership" type="button"
-          role="tab" aria-selected="false" aria-controls="panel-leadership" data-tab="leadership">
-          <i class="fa-solid fa-user-tie" aria-hidden="true"></i><span>Leadership</span>
-        </button>
-        <button class="admin-tab-button" id="tab-gallery" type="button"
-          role="tab" aria-selected="false" aria-controls="panel-gallery" data-tab="gallery">
-          <i class="fa-regular fa-images" aria-hidden="true"></i><span>Gallery Images</span>
-        </button>
-        <button class="admin-tab-button" id="tab-notices" type="button"
-          role="tab" aria-selected="false" aria-controls="panel-notices" data-tab="notices">
-          <i class="fa-regular fa-bell" aria-hidden="true"></i><span>Notices</span>
-        </button>
-        <button class="admin-tab-button" id="tab-videos" type="button"
-          role="tab" aria-selected="false" aria-controls="panel-videos" data-tab="videos">
-          <i class="fa-solid fa-film" aria-hidden="true"></i><span>Videos</span>
-        </button>
+        <% if (canManageWebsite) { %>
+          <span class="sidebar-group-label">WEBSITE MANAGEMENT</span>
+          <button class="admin-tab-button" id="tab-leadership" type="button" role="tab" aria-selected="false" aria-controls="panel-leadership" data-tab="leadership">
+            <i class="fa-solid fa-user-tie" aria-hidden="true"></i><span>Leadership</span>
+          </button>
+          <button class="admin-tab-button" id="tab-gallery" type="button" role="tab" aria-selected="false" aria-controls="panel-gallery" data-tab="gallery">
+            <i class="fa-regular fa-images" aria-hidden="true"></i><span>Gallery Images</span>
+          </button>
+          <button class="admin-tab-button" id="tab-notices" type="button" role="tab" aria-selected="false" aria-controls="panel-notices" data-tab="notices">
+            <i class="fa-regular fa-bell" aria-hidden="true"></i><span>Notices</span>
+          </button>
+          <button class="admin-tab-button" id="tab-videos" type="button" role="tab" aria-selected="false" aria-controls="panel-videos" data-tab="videos">
+            <i class="fa-solid fa-film" aria-hidden="true"></i><span>Videos</span>
+          </button>
+          <span class="sidebar-group-label">SCHOOL OPERATIONS</span>
+          <button class="admin-tab-button" id="tab-admission" type="button" role="tab" aria-selected="false" aria-controls="panel-admission" data-tab="admission">
+            <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span>Admissions</span>
+          </button>
+        <% } %>
 
-        <span class="sidebar-group-label">SCHOOL OPERATIONS</span>
-        <button class="admin-tab-button" id="tab-admission" type="button"
-          role="tab" aria-selected="false" aria-controls="panel-admission" data-tab="admission">
-          <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span>Admissions</span>
-        </button>
-        <button class="admin-tab-button" id="tab-exams" type="button"
-          role="tab" aria-selected="false" aria-controls="panel-exams" data-tab="exams">
+        <span class="sidebar-group-label">ACADEMICS</span>
+        <button class="admin-tab-button" id="tab-exams" type="button" role="tab" aria-selected="false" aria-controls="panel-exams" data-tab="exams">
           <i class="fa-solid fa-file-circle-check" aria-hidden="true"></i><span>Exam &amp; Results</span>
         </button>
 
-        <span class="sidebar-group-label">SYSTEM</span>
-        <button class="admin-tab-button" id="tab-admins" type="button"
-          role="tab" aria-selected="false" aria-controls="panel-admins" data-tab="admins">
-          <i class="fa-solid fa-users-gear" aria-hidden="true"></i><span>Admin Accounts</span>
-        </button>
+          <span class="sidebar-group-label">SYSTEM</span>
+          <button class="admin-tab-button" id="tab-admins" type="button" role="tab" aria-selected="false" aria-controls="panel-admins" data-tab="admins">
+            <i class="fa-solid fa-users-gear" aria-hidden="true"></i><span>Admin Accounts</span>
+          </button>
       </nav>
 
    <%
@@ -277,17 +283,20 @@
           <div>
             <span class="section-kicker">OVERVIEW</span>
             <h2>Welcome to your dashboard</h2>
-            <p>Manage school website content from one organised workspace.</p>
+            <p><%= isTeacher ? "Access your teaching and examination tools from one organised workspace." : "Manage school operations and website content from one organised workspace." %></p>
           </div>
           <span class="overview-live"><span></span> Workspace ready</span>
         </div>
-
-        <div class="overview-stat-grid">
-          <button class="overview-stat" type="button" data-go-tab="admins">
+        <div>
+           <button class="overview-stat" type="button" data-go-tab="admins">
             <span class="stat-icon stat-blue"><i class="fa-solid fa-users-gear"></i></span>
             <strong><%= Array.isArray(data) ? data.length : 0 %></strong>
             <span>Admin accounts</span><small>Open section <i class="fa-solid fa-arrow-right"></i></small>
           </button>
+        </div>
+
+        <% if (canManageWebsite) { %>
+        <div class="overview-stat-grid">
           <button class="overview-stat" type="button" data-go-tab="leadership">
             <span class="stat-icon stat-purple"><i class="fa-solid fa-user-tie"></i></span>
             <strong><%= Array.isArray(admins) ? admins.length : 0 %></strong>
@@ -314,7 +323,9 @@
             <span>Admission tools</span><small>Open section <i class="fa-solid fa-arrow-right"></i></small>
           </button>
         </div>
+        <% } %>
 
+<% if (canManageWebsite && isSuperAdmin) { %>
 <!-- DATABASE EXPORT SHORTCUTS -->
 
 <div class="overview-stat-grid">
@@ -415,6 +426,7 @@
 
 </div>
 
+        <% } %>
         <div class="overview-help-card">
           <div class="help-icon"><i class="fa-regular fa-lightbulb"></i></div>
           <div>
@@ -471,7 +483,7 @@
     </section>
 
     <!-- SECOND SECTION -->
-    <section class="second-section admin-tab-panel" id="panel-leadership" role="tabpanel" aria-labelledby="tab-leadership" data-panel="leadership" hidden>
+    <% if (canManageWebsite) { %><section class="second-section admin-tab-panel" id="panel-leadership" role="tabpanel" aria-labelledby="tab-leadership" data-panel="leadership" hidden>
       <h2>Principal & Director Information</h2>
       <div class="director-principle-container">
         <% if (typeof admins !=='undefined' && admins && admins.length> 0) {%> <% admins.forEach(admin=> { %>
@@ -497,10 +509,10 @@
           <p>No admins found or admins data is not available.</p>
           <% } %>
         </div>
-    </section>
+    </section><% } %>
 
     <!-- THIRD SECTION -->
-    <section class="gallery-section admin-tab-panel" id="panel-gallery" role="tabpanel" aria-labelledby="tab-gallery" data-panel="gallery" hidden>
+    <% if (canManageWebsite) { %><section class="gallery-section admin-tab-panel" id="panel-gallery" role="tabpanel" aria-labelledby="tab-gallery" data-panel="gallery" hidden>
         <div class="galley-section-heading">
           <h2>Gallery Section Images</h2>
           <% if (!supAd && data[0] && data[0].uniqId.charAt(1) === 'E') { %>
@@ -550,10 +562,10 @@
             <% }) %>
           </div>
         </div>
-    </section>
+    </section><% } %>
 
     <!-- FOURTH PAGE -->
-    <section class="fourth-section admin-tab-panel" id="panel-notices" role="tabpanel" aria-labelledby="tab-notices" data-panel="notices" hidden>
+    <% if (canManageWebsite) { %><section class="fourth-section admin-tab-panel" id="panel-notices" role="tabpanel" aria-labelledby="tab-notices" data-panel="notices" hidden>
         <div class="fourth-section-heading-and-btn">
           <h2>Notices Section</h2>
           <% if (!supAd && data[0] && data[0].uniqId.charAt(1) === 'E') { %>
@@ -621,10 +633,10 @@
           </div>
           <% }); %>
         </div>
-    </section>
+    </section><% } %>
 
     <!-- FIFTH PAGE -->
-    <section class="sixth-section admin-tab-panel" id="panel-videos" role="tabpanel" aria-labelledby="tab-videos" data-panel="videos" hidden>
+    <% if (canManageWebsite) { %><section class="sixth-section admin-tab-panel" id="panel-videos" role="tabpanel" aria-labelledby="tab-videos" data-panel="videos" hidden>
         <div class="sixth-section-heading">
           <h2>Videos</h2>
           <% if (!supAd && data[0] && data[0].uniqId.charAt(1) === 'E') { %>
@@ -657,10 +669,10 @@
           </div>
           <% }); %>
         </div>
-    </section>
+    </section><% } %>
 
     <!-- SIXTH PAGE -->
-    <section class="fifth-section admin-tab-panel" id="panel-admission" role="tabpanel" aria-labelledby="tab-admission" data-panel="admission" hidden>
+    <% if (canManageWebsite) { %><section class="fifth-section admin-tab-panel" id="panel-admission" role="tabpanel" aria-labelledby="tab-admission" data-panel="admission" hidden>
         <div class="fifth-section-heading">
           <% const parts = fees.lastChanged.split(/[- :]/); %>
           <h2>Admission</h2>
@@ -799,7 +811,7 @@
             >
           </div>
         </div>
-    </section>
+    </section><% } %>
     
     <!-- EXAM & RESULTS -->
     <section class="admin-tab-panel exams-panel" id="panel-exams" role="tabpanel"
@@ -813,42 +825,69 @@
       </div>
 
       <div class="exam-tool-grid">
-        <a class="exam-tool-card" href="/marksheet/see/classwise/marks">
+              <a class="exam-tool-card exam-card-blue" href="/marksheet/see/classwise/marks">
           <span class="exam-tool-icon"><i class="fa-solid fa-eye"></i></span>
           <strong>Class-wise Marks</strong><small>View marks by class</small>
           <span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span>
         </a>
-        
-        <% if (data[0] && data[0].uniqId && data[0].uniqId.charAt(1) === 'E') { %>
-          <a class="exam-tool-card" href="/marksheet/new/mark-fill"><span class="exam-tool-icon"><i class="fa-solid fa-pen-to-square"></i></span><strong>Fill Marks</strong><small>Enter marks using the new workflow</small><span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span></a>
-          <a class="exam-tool-card" href="/marksheet"><span class="exam-tool-icon"><i class="fa-solid fa-clock-rotate-left"></i></span><strong>Old Marks Entry</strong><small>Use the previous marks-entry page</small><span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span></a>
-          <a class="exam-tool-card" href="/marksheet/schoolist-clean"><span class="exam-tool-icon"><i class="fa-solid fa-list-check"></i></span><strong>Fill School List</strong><small>Manage the school student list</small><span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span></a>
-          <a class="exam-tool-card" href="/marksheet/edit/<%= encodeURIComponent(data[0].email) %>"><span class="exam-tool-icon"><i class="fa-solid fa-magnifying-glass"></i></span><strong>Edit Student Marks</strong><small>Find and update saved marks</small><span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span></a>
+        <% if(!isSuperAdmin) { %>
+
+        <a class="exam-tool-card exam-card-green" href="/marksheet/new/mark-fill">
+          <span class="exam-tool-icon"><i class="fa-solid fa-pen-to-square"></i></span>
+          <strong>Fill Marks</strong><small>Enter marks using the new workflow</small>
+          <span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+
+        <a class="exam-tool-card exam-card-amber" href="/marksheet">
+          <span class="exam-tool-icon"><i class="fa-solid fa-clock-rotate-left"></i></span>
+          <strong>Old Marks Entry</strong><small>Use the previous marks-entry page</small>
+          <span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+
+        <a class="exam-tool-card exam-card-violet" href="/marksheet/schoolist-clean">
+          <span class="exam-tool-icon"><i class="fa-solid fa-list-check"></i></span>
+          <strong>Fill School List</strong><small>Manage the school student list</small>
+          <span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+
+        <a class="exam-tool-card exam-card-cyan" href="/marksheet/edit/<%= encodeURIComponent(jwtData?.email || loggedInAdmin?.email || '') %>">
+          <span class="exam-tool-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+          <strong>Edit Student Marks</strong><small>Find and update saved marks</small>
+          <span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+
+        <a class="exam-tool-card exam-card-rose" href="/marksheet/print/result">
+          <span class="exam-tool-icon"><i class="fa-solid fa-file-pdf"></i></span>
+          <strong>Print Result</strong><small>Open the result printing page</small>
+          <span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+<%}%>
+        <% if (canManageWebsite) { %>
+          <a class="exam-tool-card exam-card-slate" href="/data/admin/export">
+            <span class="exam-tool-icon"><i class="fa-solid fa-database"></i></span>
+            <strong>Export Collections</strong><small>Export data from various collections</small>
+            <span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span>
+          </a>
+          <a class="exam-tool-card exam-card-blue" href="/stcolumbus/jaj/ekdara/admin/result/print">
+            <span class="exam-tool-icon"><i class="fa-solid fa-print"></i></span>
+            <strong>Print All Results</strong><small>Print the complete result collection</small>
+            <span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span>
+          </a>
         <% } %>
 
-        <% if ((data[0] && data[0].uniqId && data[0].uniqId.charAt(1) === 'E') || supAd) { %>
-          <a class="exam-tool-card" href="/stcolumbus/jaj/ekdara/admin/import-students"><span class="exam-tool-icon"><i class="fa-solid fa-file-import"></i></span><strong>Import Students</strong><small>Import student records in bulk</small><span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span></a>
-          <a class="exam-tool-card" href="/stcolumbus/jaj/ekdara/admin/result/print"><span class="exam-tool-icon"><i class="fa-solid fa-print"></i></span><strong>Print All Results</strong><small>Print the result collection</small><span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span></a>
+        <% if (isSuperAdmin) { %>
+          <a class="exam-tool-card exam-card-red" href="/admin/marks-edit">
+            <span class="exam-tool-icon"><i class="fa-solid fa-user-shield"></i></span>
+            <strong>Admin Marks Correction</strong><small>Correct already-entered student marks</small>
+            <span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span>
+          </a>
+          <a class="exam-tool-card exam-card-indigo" href="/stcolumbus/jaj/ekdara/admin/import-students">
+          <span class="exam-tool-icon"><i class="fa-solid fa-file-import"></i></span>
+          <strong>Import Students</strong><small>Import student records in bulk</small>
+          <span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
         <% } %>
-
-        <a class="exam-tool-card" href="/marksheet/print/result"><span class="exam-tool-icon"><i class="fa-solid fa-file-pdf"></i></span><strong>Print Result</strong><small>Open the result printing page</small><span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span></a>
-        <a class="exam-tool-card" href="/data/admin/export"><span class="exam-tool-icon"><i class="fa-solid fa-file-pdf"></i></span><strong>Export Collections   </strong><small>Export data from various collections</small><span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span></a>
-       
       </div>
-<div>
-      <% if (supAd) { %>
-<a class="exam-tool-card" href="/admin/marks-edit">
-    <span class="exam-tool-icon">
-        <i class="fa-solid fa-pen-to-square"></i>
-    </span>
-    <strong>Admin Marks Correction</strong>
-    <small>Correct already-entered student marks</small>
-    <span class="exam-tool-action">
-        Open tool <i class="fa-solid fa-arrow-right"></i>
-    </span>
-</a>
-<% } %>
-</div>
     </section>
 
     
