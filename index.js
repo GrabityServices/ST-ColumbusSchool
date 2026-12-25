@@ -20,9 +20,13 @@ const Admission = require("./models/admission.js");
 const Feestuct = require("./models/feeStructure.js");
 const adminMarksEditRoutes =
     require("./routes/adminMarksEditRoutes.js");
+<<<<<<< HEAD
 const adminToolsRoutes = require("./routes/adminToolsRoutes.js");
 const Contact = require("./models/contact.js");
 const SystemSetting = require("./models/systemSettings.js");
+=======
+const Contact = require("./models/contact.js");
+>>>>>>> origin/main
 
 const {
   getPublicKey,
@@ -87,7 +91,10 @@ app.use(uniqueUser);
     app.use("/api/otp", otpRoutes);
     app.use("/home", checkAdmin, stcolumbus);
     app.use("/stcolumbus/jaj/ekdara/admin", checkAdmin, adminroute);
+<<<<<<< HEAD
 app.use("/stcolumbus/jaj/ekdara/admin/tools", checkAdmin, adminToolsRoutes);
+=======
+>>>>>>> origin/main
     app.use("/stcolumbus/admin/manage", adminManagment);
     app.use("/data",checkAdmin,checkAdminAsSuperadmin, exportRoutes);
     app.use("/admin/marks-edit",checkAdmin, adminMarksEditRoutes);
@@ -105,11 +112,15 @@ app.get("/", async (req, res) => {
         return data;
       })
     );
+<<<<<<< HEAD
     const popupSetting = await SystemSetting.findOne({ key: "publicHomePopups" }).lean();
     const configuredPopups = Array.isArray(popupSetting?.value) ? popupSetting.value : [];
     const defaultPopups = [{ slot: 1, active: true, tag: "YOUR CHILD'S FUTURE STARTS HERE", title: "Admissions Open 2027–28", description: "Give your child the right foundation for a brighter future. Join St. Columbus Public School, Ekdara, Jhajha.", image: "/images/admopen.png", buttonText: "Apply for Admission", link: "/admission/form", footer: "Quality Education · Values · Excellence" }];
     const popups = (configuredPopups.length ? configuredPopups : defaultPopups).filter(item => item && item.active && item.title && item.image).slice(0, 5);
     res.render("home.ejs", { admins, gallery, popups, popupsVersion: popupSetting?.updatedAt ? new Date(popupSetting.updatedAt).getTime() : "default" });
+=======
+    res.render("home.ejs", { admins, gallery });
+>>>>>>> origin/main
   } catch (err) {
     console.error(err);
     res.status(500).send("Error occurred");

@@ -5,7 +5,11 @@ const schema = new mongoose.Schema({
   academicSession: { type: String, required: true, trim: true },
   className: { type: String, required: true, trim: true },
   section: { type: String, required: true, trim: true },
+<<<<<<< HEAD
   term: { type: String, required: true, enum: ["I", "II", "ALL"] },
+=======
+  term: { type: String, required: true, enum: ["I", "II"] },
+>>>>>>> origin/main
   examType: { type: String, required: true },
   admissionNumber: { type: String, required: true, trim: true },
   studentName: { type: String, required: true, trim: true },

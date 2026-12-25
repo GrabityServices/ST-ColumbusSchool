@@ -6,7 +6,12 @@ const gallerySchema = new mongoose.Schema(
     title: {
       type: String,
       required: true,
+<<<<<<< HEAD
       validate: { validator: value => typeof value === "string" && [...value].length <= 150, message: "Gallery title cannot exceed 150 characters" },
+=======
+      minlength: [3, "Admin Name must be at least 3 characters"],
+      maxlength: [60, "Admin Name must be at most 30 characters"],
+>>>>>>> origin/main
     },
     img: {
       type: String,

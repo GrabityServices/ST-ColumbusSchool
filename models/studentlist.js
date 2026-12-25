@@ -6,9 +6,13 @@ const studentSchema = new mongoose.Schema(
     admissionNo: {
       type: String,
       required: true,
+<<<<<<< HEAD
       trim: true,
       unique: true,
       index: true
+=======
+      trim: true
+>>>>>>> origin/main
     },
 
     house: {

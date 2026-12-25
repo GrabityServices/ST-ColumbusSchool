@@ -143,7 +143,11 @@
       <!-- Unique ID -->
       <div class="input-group">
         <label for="uniqId">Unique Id</label>
+<<<<<<< HEAD
         <input type="text" name="uniqId" id="uniqId" pattern="[A-Z0-9]{5}" placeholder="e.g. ABC12" value="<%= target?.uniqId || '' %>" />
+=======
+        <input type="text" name="uniqId" id="uniqId" pattern="[A-Z0-9]{5}" placeholder="e.g. ABC12" />
+>>>>>>> origin/main
       </div>
 
       <!-- Role -->
@@ -151,8 +155,13 @@
         <label for="role">Role</label>
         <select name="role" id="role">
           <option value="" hidden selected>Select role</option>
+<<<<<<< HEAD
           <option value="editor" <%= target?.role === "editor" ? "selected" : "" %>>Editor</option>
           <option value="superadmin" <%= target?.role === "superadmin" ? "selected" : "" %>>SuperAdmin</option>
+=======
+          <option value="editor">Editor</option>
+          <option value="superadmin">SuperAdmin</option>
+>>>>>>> origin/main
         </select>
       </div>
 
@@ -161,8 +170,13 @@
         <label for="activeness">Status</label>
         <select name="blocked" id="activeness">
           <option value="" hidden selected>Select status</option>
+<<<<<<< HEAD
           <option value="false" <%= !(target?.blocked || target?.status === "inactive") ? "selected" : "" %>>Active</option>
           <option value="true" <%= (target?.blocked || target?.status === "inactive") ? "selected" : "" %>>Inactive</option>
+=======
+          <option value="false">Active</option>
+          <option value="true">Inactive</option>
+>>>>>>> origin/main
         </select>
       </div>
 

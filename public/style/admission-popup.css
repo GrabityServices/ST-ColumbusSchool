@@ -301,6 +301,7 @@
     transition: none;
   }
 }
+<<<<<<< HEAD
 
 
 /* Multi-popup sequence controls */
@@ -324,3 +325,5 @@
   .home-popup-slide .admission-popup-content { padding: 25px 22px; }
 }
 .home-popup-slide { max-height: calc(100vh - 40px); overflow-y: auto; }
+=======
+>>>>>>> origin/main

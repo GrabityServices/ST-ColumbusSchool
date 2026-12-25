@@ -1,5 +1,9 @@
 const express = require("express");
+<<<<<<< HEAD
 const { checkAdminAsSuperadminOrEditor } = require("../middleware/checkAdmin");
+=======
+const jwt = require("jsonwebtoken");
+>>>>>>> origin/main
 const Student = require("../models/studentlist");
 const StudentEnrollment = require("../models/resultV2/StudentEnrollment");
 const AcademicSession = require("../models/resultV2/AcademicSession");
@@ -9,8 +13,12 @@ const router = express.Router();
 
 const EXAM_GROUPS = {
   I: ["PT1", "PT2", "Halfyearly"],
+<<<<<<< HEAD
   II: ["PT3", "PT4", "Annual"],
   ALL: ["PT1", "PT2", "Halfyearly", "PT3", "PT4", "Annual"]
+=======
+  II: ["PT3", "PT4", "Annual"]
+>>>>>>> origin/main
 };
 
 const CLASS_OPTIONS = [
@@ -44,6 +52,31 @@ for (const item of CLASS_OPTIONS) {
   }
 }
 
+<<<<<<< HEAD
+=======
+function requireAdmin(req, res, next) {
+  try {
+    const token = req.cookies?.stadminis;
+    if (!token) return res.redirect("/stcolumbus/admin/manage/login");
+
+    const decoded = jwt.verify(token, process.env.JWTKEYIS);
+    const role = String(decoded.role || "").toLowerCase();
+
+    // In this project, "editor" is the normal admin/editor account role.
+    // "superadmin" has the same correction access, and "principal" is treated
+    // as the same authority as Admin as requested.
+    if (decoded.blocked || !["editor", "superadmin", "principal"].includes(role)) {
+      return res.status(403).send("Access denied. Admin/Editor/Principal access is required.");
+    }
+
+    req.adminUser = decoded;
+    next();
+  } catch (error) {
+    return res.redirect("/stcolumbus/admin/manage/login");
+  }
+}
+
+>>>>>>> origin/main
 function normalizeClass(value) {
   return String(value ?? "").trim().toUpperCase()
     .replace(/^STD[-\s]*/, "")
@@ -117,6 +150,7 @@ function studentFromMaster(row) {
   };
 }
 
+<<<<<<< HEAD
 
 async function ensureActiveSessionEnrollments(sessionName) {
   const existingRows = await StudentEnrollment.find({ academicSession: sessionName }).select("admissionNo").lean();
@@ -146,6 +180,8 @@ async function ensureActiveSessionEnrollments(sessionName) {
   }
 }
 
+=======
+>>>>>>> origin/main
 async function getSections({ academicSession, className, activeSessionName }) {
   const targetClass = normalizeClass(className);
   const sectionSet = new Set();
@@ -179,7 +215,11 @@ async function getSections({ academicSession, className, activeSessionName }) {
     if (!sessionMatches) continue;
     if (String(row.status || "Active").toLowerCase() === "inactive") continue;
 
+<<<<<<< HEAD
     const rowClass = normalizeClass(row.className || row.class || row.house || "");
+=======
+    const rowClass = normalizeClass(row.className ?? row.class ?? row.house ?? "");
+>>>>>>> origin/main
     if (rowClass !== targetClass) continue;
 
     const section = normalizeSection(row.section);
@@ -202,7 +242,11 @@ async function getRoster({ academicSession, className, section, activeSessionNam
 
   for (const row of enrollments) {
     if (normalizeClass(row.className) !== targetClass) continue;
+<<<<<<< HEAD
     if (targetSection !== "ALL" && normalizeSection(row.section) !== targetSection) continue;
+=======
+    if (normalizeSection(row.section) !== targetSection) continue;
+>>>>>>> origin/main
     const student = studentFromEnrollment(row);
     if (student.admissionNumber) rosterMap.set(student.admissionNumber, student);
   }
@@ -221,8 +265,13 @@ async function getRoster({ academicSession, className, section, activeSessionNam
       const rowSession = String(row.session || "").trim();
       if (rowSession && !variants.includes(rowSession)) continue;
       if (String(row.status || "Active").toLowerCase() === "inactive") continue;
+<<<<<<< HEAD
       if (normalizeClass(row.className || row.class || row.house || "") !== targetClass) continue;
       if (targetSection !== "ALL" && normalizeSection(row.section) !== targetSection) continue;
+=======
+      if (normalizeClass(row.className ?? row.class ?? row.house ?? "") !== targetClass) continue;
+      if (normalizeSection(row.section) !== targetSection) continue;
+>>>>>>> origin/main
 
       const student = studentFromMaster(row);
       if (student.admissionNumber) rosterMap.set(student.admissionNumber, student);
@@ -246,7 +295,11 @@ function redirectQuery({ academicSession, className, section, term, notice }) {
   return `/admin/marks-edit?${query.toString()}`;
 }
 
+<<<<<<< HEAD
 router.use(checkAdminAsSuperadminOrEditor);
+=======
+router.use(requireAdmin);
+>>>>>>> origin/main
 
 router.get("/", async (req, res) => {
   try {
@@ -266,7 +319,10 @@ router.get("/", async (req, res) => {
     }
 
     if (!activeSession) throw new Error("No active academic session is configured.");
+<<<<<<< HEAD
     await ensureActiveSessionEnrollments(activeSession.name);
+=======
+>>>>>>> origin/main
 
     const sessionMap = new Map();
     for (const item of sessionDocs) sessionMap.set(String(item.name), item.status);
