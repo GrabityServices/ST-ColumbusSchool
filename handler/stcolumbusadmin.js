@@ -10,10 +10,7 @@ const Notice = require("../models/notice.js");
 const moment = require("moment");
 const Feestuct = require("../models/feeStructure.js");
 const VideoGall = require("../models/videoEmbedded.js");
-<<<<<<< HEAD
 const SystemSetting = require("../models/systemSettings.js");
-=======
->>>>>>> origin/main
 const e = require("cors");
 
 async function handleStAdmin(req, res) {
@@ -140,13 +137,9 @@ async function hadnleLoginForm(req, res) {
   if (data) {
     passMatch = await bcrypt.compare(req.body.password, data.password);
   }
-<<<<<<< HEAD
   const teacherAccess = await SystemSetting.findOne({ key: "teacherDashboardEnabled" }).lean();
   const dashboardAllowed = data?.role === "superadmin" || !teacherAccess || teacherAccess.value !== false;
   if (passMatch && !data.blocked && data.status !== "inactive" && dashboardAllowed) {
-=======
-  if (passMatch && !data.blocked) {
->>>>>>> origin/main
     const token = await jwt.sign(
       {
         name: data.name,
@@ -381,19 +374,12 @@ async function handleDeleteAdmin(req, res) {
 
 async function hadnleUpdateBySuperAdmin(req, res) {
   const oldData = await UserAdmin.findById(req.params.id);
-<<<<<<< HEAD
   if (!oldData) return res.status(404).send("Admin not found");
   const newData = {
     uniqId: req.body.uniqId || oldData.uniqId,
     role: req.body.role || oldData.role,
     blocked: req.body.blocked === undefined || req.body.blocked === "" ? oldData.blocked : req.body.blocked === "true",
     status: req.body.blocked === undefined || req.body.blocked === "" ? oldData.status : (req.body.blocked === "true" ? "inactive" : "active"),
-=======
-  const newData = {
-    uniqId: req.body.uniqId || oldData.uniqId,
-    role: req.body.role || oldData.role,
-    blocked: req.body.blocked || oldData.blocked,
->>>>>>> origin/main
   };
   if (oldData) {
     const data = await UserAdmin.findByIdAndUpdate(

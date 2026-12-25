@@ -1,0 +1,92 @@
+[
+  {
+    "file": "index.js",
+    "conflict_blocks": 3,
+    "remaining_markers": false
+  },
+  {
+    "file": "handler/handelGallery.js",
+    "conflict_blocks": 3,
+    "remaining_markers": false
+  },
+  {
+    "file": "handler/stcolumbusadmin.js",
+    "conflict_blocks": 3,
+    "remaining_markers": false
+  },
+  {
+    "file": "middleware/checkAdmin.js",
+    "conflict_blocks": 1,
+    "remaining_markers": false
+  },
+  {
+    "file": "models/adminMarksEditAudit.js",
+    "conflict_blocks": 1,
+    "remaining_markers": false
+  },
+  {
+    "file": "models/gallery.js",
+    "conflict_blocks": 1,
+    "remaining_markers": false
+  },
+  {
+    "file": "models/studentlist.js",
+    "conflict_blocks": 1,
+    "remaining_markers": false
+  },
+  {
+    "file": "models/userAdmin.js",
+    "conflict_blocks": 1,
+    "remaining_markers": false
+  },
+  {
+    "file": "public/script/admission-popup.js",
+    "conflict_blocks": 1,
+    "remaining_markers": false
+  },
+  {
+    "file": "public/style/admission-popup.css",
+    "conflict_blocks": 1,
+    "remaining_markers": false
+  },
+  {
+    "file": "routes/adminMarksEditRoutes.js",
+    "conflict_blocks": 9,
+    "remaining_markers": false
+  },
+  {
+    "file": "routes/adminRoutes.js",
+    "conflict_blocks": 2,
+    "remaining_markers": false
+  },
+  {
+    "file": "views/AllAdmins.ejs",
+    "conflict_blocks": 1,
+    "remaining_markers": false
+  },
+  {
+    "file": "views/galleryUpdateDet.ejs",
+    "conflict_blocks": 2,
+    "remaining_markers": false
+  },
+  {
+    "file": "views/home.ejs",
+    "conflict_blocks": 1,
+    "remaining_markers": false
+  },
+  {
+    "file": "views/newGallery.ejs",
+    "conflict_blocks": 3,
+    "remaining_markers": false
+  },
+  {
+    "file": "views/updateBySuperAdmin.ejs",
+    "conflict_blocks": 3,
+    "remaining_markers": false
+  },
+  {
+    "file": "views/admin/admin-marks-edit-v1.ejs",
+    "conflict_blocks": 5,
+    "remaining_markers": false
+  }
+]

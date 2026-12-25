@@ -1,0 +1,23 @@
+ST Columbus School conflict resolution patch
+Strategy: selected the LOCAL (HEAD) side of each explicit Git conflict block.
+Reason: the supplied local branch contains newer feature work; GitHub-side alternatives were older or narrower in the reviewed conflict blocks.
+Review before deployment. This archive contains only files that had explicit conflict markers, not the full project.
+
+index.js: 3 conflict block(s); markers remaining=False
+handler/handelGallery.js: 3 conflict block(s); markers remaining=False
+handler/stcolumbusadmin.js: 3 conflict block(s); markers remaining=False
+middleware/checkAdmin.js: 1 conflict block(s); markers remaining=False
+models/adminMarksEditAudit.js: 1 conflict block(s); markers remaining=False
+models/gallery.js: 1 conflict block(s); markers remaining=False
+models/studentlist.js: 1 conflict block(s); markers remaining=False
+models/userAdmin.js: 1 conflict block(s); markers remaining=False
+public/script/admission-popup.js: 1 conflict block(s); markers remaining=False
+public/style/admission-popup.css: 1 conflict block(s); markers remaining=False
+routes/adminMarksEditRoutes.js: 9 conflict block(s); markers remaining=False
+routes/adminRoutes.js: 2 conflict block(s); markers remaining=False
+views/AllAdmins.ejs: 1 conflict block(s); markers remaining=False
+views/galleryUpdateDet.ejs: 2 conflict block(s); markers remaining=False
+views/home.ejs: 1 conflict block(s); markers remaining=False
+views/newGallery.ejs: 3 conflict block(s); markers remaining=False
+views/updateBySuperAdmin.ejs: 3 conflict block(s); markers remaining=False
+views/admin/admin-marks-edit-v1.ejs: 5 conflict block(s); markers remaining=False

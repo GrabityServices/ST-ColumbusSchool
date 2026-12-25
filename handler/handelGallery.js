@@ -49,12 +49,8 @@ async function setGalleryForm(req, res) {
 
 async function setGalleryFormDet(req, res) {
   const galleryIs = await Gallery.findById(req.params.id);
-<<<<<<< HEAD
   const title = req.body.title !== undefined ? String(req.body.title) : galleryIs.title;
   if ([...title].length > 150) return res.status(400).send("Gallery title must be 150 characters or fewer.");
-=======
-  const title = req.body.title || galleryIs.title;
->>>>>>> origin/main
 
   const newData = {
     title,
@@ -62,11 +58,7 @@ async function setGalleryFormDet(req, res) {
   const data = await Gallery.findByIdAndUpdate(
     req.params.id,
     { ...newData },
-<<<<<<< HEAD
     { new: true, runValidators: true }
-=======
-    { new: true }
->>>>>>> origin/main
   );
   res.redirect("/stcolumbus/jaj/ekdara/admin#gallery");
 }
@@ -85,10 +77,7 @@ async function handelNewGallery(req, res) {
 async function handelNewGalleryForm(req, res) {
   if (req.body.uploaded) {
     const { title, EventDate, filename } = req.body;
-<<<<<<< HEAD
     if (typeof title !== "string" || [...title].length > 150) return res.status(400).send("Gallery title is required and must be 150 characters or fewer.");
-=======
->>>>>>> origin/main
     const newGal = await Gallery.create({
       title,
       EventDate,

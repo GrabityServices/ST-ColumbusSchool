@@ -112,14 +112,8 @@
           type="text"
           id="title"
           name="title"
-<<<<<<< HEAD
           placeholder="Enter event title (up to 150 characters)"
           
-=======
-          placeholder="Enter event title (max length 3-30)"
-          maxlength="30"
-          minlength="3"
->>>>>>> origin/main
           required
         />
       </div>
@@ -138,18 +132,9 @@
       errorMessage.innerText = "";
 
       const value = titleInput.value.trim();
-<<<<<<< HEAD
       if ([...value].length > 150) {
         e.preventDefault();
         errorMessage.innerText = "Title must be 150 characters or fewer.";
-=======
-      const regex = /^[a-zA-Z ]{3,30}$/; // Alphanumeric + spaces, 3–30 chars
-
-      if (!regex.test(value)) {
-        e.preventDefault();
-        errorMessage.innerText =
-          "Title must be 3–30 characters and only contain letters or spaces.";
->>>>>>> origin/main
         titleInput.focus();
       }
     });

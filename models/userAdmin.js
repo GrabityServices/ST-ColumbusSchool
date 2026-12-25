@@ -43,10 +43,7 @@ const userAdmin = mongoose.Schema(
       type: Boolean,
       default: false,
     },
-<<<<<<< HEAD
     status: { type: String, enum: ["active", "inactive"], default: "active", index: true },
-=======
->>>>>>> origin/main
     role: {
       type: String,
       enum: ["superadmin", "editor"],

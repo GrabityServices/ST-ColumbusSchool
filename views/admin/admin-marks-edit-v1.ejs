@@ -282,11 +282,7 @@ select:disabled { background:#f1f5f9; }
     <div>
         <h1>Admin Marks Correction</h1>
         <div class="sub">
-<<<<<<< HEAD
             St. Columbus Public School · Bulk-correct all six examinations and both terms for a complete class
-=======
-            St. Columbus Public School · Correct already-entered marks by term
->>>>>>> origin/main
         </div>
     </div>
 
@@ -319,11 +315,7 @@ select:disabled { background:#f1f5f9; }
 
 <section class="panel">
 
-<<<<<<< HEAD
 <h2>1. Select academic session, class, section and examination range</h2>
-=======
-<h2>1. Select academic session, class, section and term</h2>
->>>>>>> origin/main
 
 <form method="GET"
       action="/admin/marks-edit"
@@ -376,10 +368,7 @@ select:disabled { background:#f1f5f9; }
         <select id="section" name="section" required>
 
             <option value="">Select section</option>
-<<<<<<< HEAD
             <option value="ALL" <%= selected.section === "ALL" ? "selected" : "" %>>All sections — complete class</option>
-=======
->>>>>>> origin/main
 
             <% sections.forEach(section => { %>
                 <option value="<%= section %>"
@@ -395,10 +384,7 @@ select:disabled { background:#f1f5f9; }
         <label for="term">Term</label>
 
         <select id="term" name="term" required>
-<<<<<<< HEAD
             <option value="ALL" <%= selected.term === "ALL" ? "selected" : "" %>>All examinations — PT1, PT2, Half-Yearly, PT3, PT4, Annual</option>
-=======
->>>>>>> origin/main
 
             <% terms.forEach(term => { %>
                 <option value="<%= term.value %>"
@@ -448,11 +434,7 @@ select:disabled { background:#f1f5f9; }
 
 <section class="panel">
 
-<<<<<<< HEAD
     <h2>2. Review and correct marks for all students and selected examinations</h2>
-=======
-    <h2>2. Review and correct already-filled marks</h2>
->>>>>>> origin/main
 
     <div class="stats">
 

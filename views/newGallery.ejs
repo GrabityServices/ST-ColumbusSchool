@@ -204,11 +204,7 @@
           <input type="file" name="img" accept="image/jpeg, image/png" required />
         </label>
         
-<<<<<<< HEAD
         <input type="text" name="title" value="<%= title %>" hidden />
-=======
-        <input type="text" minlength="3" maxlength="30" name="title" value="<%= title %>" hidden />
->>>>>>> origin/main
         <input type="date" required name="EventDate" value="<%= date %>" hidden />
         
         <div class="upload-limit-first">
@@ -231,12 +227,7 @@
           </label>
           
           <div class="add-event-second-section">
-<<<<<<< HEAD
             <input class="add-event-input" type="text" name="title" placeholder="Enter event title (up to 150 characters)" required />
-=======
-            <input class="add-event-input" type="text" name="title" placeholder="Enter event title" minlength="3"
-              maxlength="30" required />
->>>>>>> origin/main
             <input type="date" required name="EventDate" />
             
             <div class="upload-limit"><img src="/images/icons/icon-info.svg" alt="upload-limit-icon">Upload
@@ -323,17 +314,10 @@
 
               // 2️⃣ Title validation (if input exists)
               if (titleInput) {
-<<<<<<< HEAD
                 const titleLength = [...titleInput.value].length;
                 if (!titleInput.value || titleLength > 150) {
                   e.preventDefault();
                   errorMessage.innerText = 'Title is required and must be 150 characters or fewer.';
-=======
-                const titleRegex = /^[a-zA-Z ]{3,30}$/;
-                if (!titleInput.value || !titleRegex.test(titleInput.value)) {
-                  e.preventDefault();
-                  errorMessage.innerText = 'Title must be 3–30 characters, only letters or spaces allowed.';
->>>>>>> origin/main
                   return;
                 }
               }
