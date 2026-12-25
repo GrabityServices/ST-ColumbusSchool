@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home Page Popups | Super Admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#182235;font:15px/1.5 Arial,sans-serif}.wrap{max-width:1100px;margin:28px auto;padding:0 16px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.top a{color:#2457c5;text-decoration:none}.intro,.popup-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:20px;margin:16px 0}.intro p{color:#64748b;margin-bottom:0}.popup-card h2{margin:0 0 14px;font-size:19px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:13px;font-weight:700;color:#475569}input,textarea{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;font:inherit}textarea{min-height:86px;resize:vertical}.check{display:flex;align-items:center;gap:9px;margin:10px 0 16px}.check input{width:auto}.preview{display:flex;gap:14px;align-items:center;margin-top:12px}.preview img{width:150px;height:90px;object-fit:cover;border-radius:8px;background:#e2e8f0}.preview small{color:#64748b}.save{position:sticky;bottom:12px;width:100%;padding:14px;background:#174ea6;color:white;border:0;border-radius:10px;font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 6px 20px #0f172a22}.notice{padding:12px;background:#e8f7ee;border-radius:8px;color:#087443}@media(max-width:650px){.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.popup-card,.intro{padding:15px}}
+</style>
+</head>
+<body><main class="wrap">
+<div class="top"><div><a href="/stcolumbus/jaj/ekdara/admin/tools/control-center">← Control Center</a><h1>Home Page Popups</h1></div><span>Super Admin & Editor · Maximum 5 popups</span></div>
+<section class="intro"><strong>How it works</strong><p>Enable up to five promotional popups. Visitors see active popups one by one on their first visit. The sequence is shown once for the current campaign version in that browser. Saving changes creates a new campaign version, so visitors can see the updated campaign.</p><% if(message){ %><p class="notice"><%= message %></p><% } %></section>
+<form method="post" action="/stcolumbus/jaj/ekdara/admin/tools/popups" enctype="multipart/form-data">
+<% popups.forEach((p, index) => { const n=index+1; %>
+<section class="popup-card">
+<h2>Popup <%= n %></h2>
+<label class="check"><input type="checkbox" name="active<%= n %>" <%= p.active?'checked':'' %>> Show this popup on the website</label>
+<div class="fields">
+<div class="field"><label for="tag<%= n %>">Small heading / tag</label><input id="tag<%= n %>" name="tag<%= n %>" maxlength="150" value="<%= p.tag %>" placeholder="Admissions Open"></div>
+<div class="field"><label for="title<%= n %>">Popup title</label><input id="title<%= n %>" name="title<%= n %>" maxlength="150" value="<%= p.title %>" placeholder="Enter popup title"></div>
+<div class="field full"><label for="description<%= n %>">Content / description</label><textarea id="description<%= n %>" name="description<%= n %>" maxlength="1200" placeholder="Write popup content"><%= p.description %></textarea></div>
+<div class="field"><label for="imageUrl<%= n %>">Image URL (optional if uploading)</label><input id="imageUrl<%= n %>" name="imageUrl<%= n %>" value="<%= p.image %>" placeholder="/images/banner.jpg"></div>
+<div class="field"><label for="image<%= n %>">Upload image (JPG, PNG, WEBP, GIF · max 10 MB)</label><input id="image<%= n %>" type="file" name="image<%= n %>" accept="image/jpeg,image/png,image/webp,image/gif"></div>
+<div class="field"><label for="buttonText<%= n %>">Button text</label><input id="buttonText<%= n %>" name="buttonText<%= n %>" maxlength="60" value="<%= p.buttonText %>" placeholder="Learn More"></div>
+<div class="field"><label for="link<%= n %>">Button link</label><input id="link<%= n %>" name="link<%= n %>" maxlength="500" value="<%= p.link %>" placeholder="/admission/form"></div>
+<div class="field full"><label for="footer<%= n %>">Footer line (optional)</label><input id="footer<%= n %>" name="footer<%= n %>" maxlength="180" value="<%= p.footer %>" placeholder="School tagline"></div>
+</div>
+<% if(p.image){ %><div class="preview"><img src="<%= p.image %>" alt="Popup <%= n %> image preview"><small>Current image · Upload a new image or change the URL to replace it.</small></div><% } %>
+</section>
+<% }) %>
+<button class="save" type="submit">Save All Popup Settings</button>
+</form></main></body></html>

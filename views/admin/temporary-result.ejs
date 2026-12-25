@@ -1,0 +1,649 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Temporary Result Generator</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    background:#f4f6fa;
+    color:#172033;
+    font:14px Arial,sans-serif;
+}
+
+.wrap{
+    max-width:1150px;
+    margin:28px auto;
+    padding:0 16px;
+}
+
+.card{
+    background:#fff;
+    border:1px solid #e1e6ef;
+    border-radius:12px;
+    padding:20px;
+    margin:16px 0;
+}
+
+h1{margin:0 0 8px}
+h2{font-size:18px;margin:0 0 12px}
+h3{margin:0 0 10px}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:10px;
+}
+
+label{
+    display:block;
+    font-weight:600;
+    margin-bottom:4px;
+}
+
+input,select{
+    width:100%;
+    padding:9px;
+    border:1px solid #cbd5e1;
+    border-radius:6px;
+    font:inherit;
+    background:#fff;
+}
+
+input:focus,select:focus{
+    outline:2px solid #bfdbfe;
+    border-color:#2563eb;
+}
+
+input:invalid:not(:placeholder-shown){
+    border-color:#dc2626;
+}
+
+button,.btn{
+    display:inline-block;
+    padding:10px 14px;
+    background:#1d4ed8;
+    color:#fff;
+    border:0;
+    border-radius:7px;
+    cursor:pointer;
+    text-decoration:none;
+}
+
+button:hover{background:#1e40af}
+
+.muted{color:#64748b}
+
+.exam{
+    margin:14px 0;
+    padding:14px;
+    border:1px solid #e2e8f0;
+    border-radius:9px;
+}
+
+.two{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+}
+
+.message{
+    margin-top:10px;
+    font-size:13px;
+    color:#64748b;
+}
+
+.error{color:#dc2626}
+.success{color:#15803d}
+
+.actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+@media(max-width:700px){
+    .two{grid-template-columns:1fr}
+    .card{padding:14px}
+}
+</style>
+</head>
+
+<body>
+
+<main class="wrap">
+
+<a href="/stcolumbus/jaj/ekdara/admin">
+← Dashboard
+</a>
+
+<h1>Temporary Result Generator</h1>
+
+<p class="muted">
+Fill student details, six examinations, scholastic areas and
+Term II attendance. This tool only renders the report;
+it does not save student or marks data.
+</p>
+
+<form method="post"
+action="/stcolumbus/jaj/ekdara/admin/tools/temporary-result"
+id="temporaryResultForm">
+
+<!-- STUDENT INFORMATION -->
+
+<section class="card">
+
+<h2>Student Information</h2>
+
+<div class="grid">
+
+<div>
+<label>Student Name</label>
+<input name="name" required maxlength="150">
+</div>
+
+<div>
+<label>Admission Number</label>
+<input name="admissionNumber" maxlength="50">
+</div>
+
+<div>
+<label>Class</label>
+<select name="className" required>
+<% ['Nursery','LKG','UKG','1','2','3','4','5','6','7','8'].forEach(c=>{ %>
+<option value="<%= c %>"><%= c %></option>
+<% }) %>
+</select>
+</div>
+
+<div>
+<label>Roll Number</label>
+<input name="roll" maxlength="20">
+</div>
+
+</div>
+</section>
+
+
+<!-- EXAMINATION MARKS -->
+
+<section class="card">
+
+<h2>Examination Marks</h2>
+
+<p class="muted">
+Enter marks or AB for absent. Leave a subject blank if it does not apply.
+</p>
+
+<%
+const exams=['PT1','PT2','Halfyearly','PT3','PT4','Annual'];
+
+const subjects=[
+['english','English'],
+['hindi','Hindi'],
+['math','Mathematics'],
+['gsc','Science'],
+['gk','General Knowledge'],
+['sst','Social Science'],
+['computer','Computer'],
+['language','Sanskrit / Urdu']
+];
+
+exams.forEach(ex=> {
+%>
+
+<div class="exam">
+
+<h3>
+<%= ({
+PT1:'Periodic Test 1',
+PT2:'Periodic Test 2',
+Halfyearly:'Half-Yearly',
+PT3:'Periodic Test 3',
+PT4:'Periodic Test 4',
+Annual:'Annual'
+})[ex] %>
+</h3>
+
+<div class="grid">
+
+<% subjects.forEach(([key,label])=>{ %>
+
+<div>
+
+<label><%= label %></label>
+
+<input
+class="mark-input"
+type="text"
+name="<%= ex %>_<%= key %>"
+inputmode="decimal"
+placeholder="Marks / AB"
+autocomplete="off"
+>
+
+</div>
+
+<% }) %>
+
+</div>
+</div>
+
+<% }) %>
+
+</section>
+
+
+<!-- SCHOLASTIC AREAS -->
+
+<section class="card">
+
+<h2>Scholastic Areas</h2>
+
+<p class="muted">
+Enter grades or observations for both terms.
+</p>
+
+<%
+
+const skills=[
+['listening','Listening Skill'],
+['speaking','Speaking Skill'],
+['reading','Reading Skill'],
+['writing','Writing Skill'],
+['collaboration','Collaboration & Cooperation'],
+['peers','Relations with Peers'],
+['teachers','Relations with Teachers'],
+['discipline','Discipline, Punctuality & Regularity'],
+['cleanliness','Cleanliness'],
+['artCraft','Art and Craft'],
+['drawing','Drawing'],
+['musicDanceDrama','Music, Dance, Drama']
+];
+
+%>
+
+<div class="two">
+
+<div>
+<h3>Term I</h3>
+
+<div class="grid">
+
+<% skills.forEach(([k,l])=>{ %>
+
+<div>
+<label><%= l %></label>
+<input name="termI_<%= k %>">
+</div>
+
+<% }) %>
+
+</div>
+</div>
+
+
+<div>
+<h3>Term II</h3>
+
+<div class="grid">
+
+<% skills.forEach(([k,l])=>{ %>
+
+<div>
+<label><%= l %></label>
+<input name="termII_<%= k %>">
+</div>
+
+<% }) %>
+
+</div>
+</div>
+
+</div>
+
+</section>
+
+
+<!-- ATTENDANCE: TERM II ONLY -->
+
+<section class="card">
+
+<h2>Attendance (Term II Only)</h2>
+
+<div class="grid">
+
+<div>
+<label>Working Days</label>
+
+<input
+type="number"
+name="termII_workingDays"
+id="workingDays"
+min="0"
+step="1"
+required
+>
+</div>
+
+<div>
+<label>Present Days</label>
+
+<input
+type="number"
+name="termII_present"
+id="presentDays"
+min="0"
+step="1"
+required
+>
+</div>
+
+<div>
+<label>Absent Days</label>
+
+<input
+type="number"
+name="termII_absent"
+id="absentDays"
+min="0"
+step="1"
+placeholder="Auto calculated"
+>
+</div>
+
+</div>
+
+<p class="message" id="attendanceMessage">
+Absent days will be calculated automatically if left blank.
+</p>
+
+<div style="margin-top:12px">
+
+<label>Teacher's Remarks</label>
+
+<input
+name="remarks"
+maxlength="500"
+placeholder="Enter teacher's remarks"
+>
+
+</div>
+
+</section>
+
+
+<!-- SUBMIT -->
+
+<div class="actions">
+
+<button type="submit">
+Generate Result (No Database Save)
+</button>
+
+<button type="reset" style="background:#64748b">
+Reset Form
+</button>
+
+</div>
+
+</form>
+
+</main>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded",()=>{
+
+const form=document.getElementById("temporaryResultForm");
+
+
+// =====================================
+// MARKS VALIDATION
+// =====================================
+
+document.querySelectorAll(".mark-input").forEach(input=>{
+
+input.addEventListener("input",()=>{
+
+const value=input.value.trim();
+
+input.setCustomValidity("");
+
+if(value==="") return;
+
+if(/^AB$/i.test(value)) return;
+
+if(!/^\d+(\.\d+)?$/.test(value)){
+
+input.setCustomValidity(
+"Enter valid marks or AB for absent."
+);
+
+return;
+
+}
+
+const marks=Number(value);
+
+if(!Number.isFinite(marks) || marks<0){
+
+input.setCustomValidity(
+"Marks cannot be negative."
+);
+
+}
+
+});
+
+});
+
+
+// =====================================
+// ATTENDANCE VALIDATION
+// =====================================
+
+const working=document.getElementById("workingDays");
+const present=document.getElementById("presentDays");
+const absent=document.getElementById("absentDays");
+
+const message=document.getElementById("attendanceMessage");
+
+
+function validateAttendance(autoCalculate=false){
+
+working.setCustomValidity("");
+present.setCustomValidity("");
+absent.setCustomValidity("");
+
+const w=working.value.trim();
+const p=present.value.trim();
+const a=absent.value.trim();
+
+if(w==="" || p===""){
+
+message.textContent="Enter working days and present days.";
+message.className="message error";
+
+return false;
+
+}
+
+const wd=Number(w);
+const pd=Number(p);
+
+if(!Number.isInteger(wd) || wd<0){
+
+working.setCustomValidity("Enter valid working days.");
+message.textContent="Invalid working days.";
+message.className="message error";
+
+return false;
+
+}
+
+if(!Number.isInteger(pd) || pd<0 || pd>wd){
+
+present.setCustomValidity(
+"Present days cannot exceed working days."
+);
+
+message.textContent="Invalid present days.";
+message.className="message error";
+
+return false;
+
+}
+
+
+// Calculate absent days if blank
+if(a==="" && autoCalculate){
+
+absent.value=String(wd-pd);
+
+}
+
+if(absent.value.trim()===""){
+
+message.textContent="Enter absent days or leave blank to auto calculate.";
+message.className="message error";
+
+return false;
+
+}
+
+const ad=Number(absent.value);
+
+if(!Number.isInteger(ad) || ad<0){
+
+absent.setCustomValidity("Enter valid absent days.");
+
+message.textContent="Invalid absent days.";
+message.className="message error";
+
+return false;
+
+}
+
+if(pd+ad!==wd){
+
+absent.setCustomValidity(
+"Present days + Absent days must equal Working Days."
+);
+
+message.textContent=
+"Present days + Absent days must equal Working Days.";
+
+message.className="message error";
+
+return false;
+
+}
+
+message.textContent=
+`Attendance verified: ${pd} Present + ${ad} Absent = ${wd} Working Days.`;
+
+message.className="message success";
+
+return true;
+
+}
+
+
+// Revalidate on changes
+
+[working,present,absent].forEach(input=>{
+
+input.addEventListener("input",()=>{
+validateAttendance(false);
+});
+
+});
+
+
+// =====================================
+// FINAL FORM SUBMISSION VALIDATION
+// =====================================
+
+form.addEventListener("submit",event=>{
+
+// Validate all marks
+
+for(const input of document.querySelectorAll(".mark-input")){
+
+input.dispatchEvent(new Event("input"));
+
+if(!input.checkValidity()){
+
+event.preventDefault();
+input.reportValidity();
+input.focus();
+
+return;
+
+}
+
+}
+
+
+// Validate attendance and calculate absent days
+
+if(!validateAttendance(true)){
+
+event.preventDefault();
+
+if(absent.validationMessage){
+
+absent.reportValidity();
+absent.focus();
+
+}else if(present.validationMessage){
+
+present.reportValidity();
+present.focus();
+
+}else{
+
+working.reportValidity();
+working.focus();
+
+}
+
+return;
+
+}
+
+});
+
+
+// Reset validation messages
+
+form.addEventListener("reset",()=>{
+
+setTimeout(()=>{
+
+document.querySelectorAll("input").forEach(input=>{
+input.setCustomValidity("");
+});
+
+message.textContent=
+"Absent days will be calculated automatically if left blank.";
+
+message.className="message";
+
+},0);
+
+});
+
+});
+
+</script>
+
+</body>
+</html>

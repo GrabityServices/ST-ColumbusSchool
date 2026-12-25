@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload Image</title>
+  <link rel="stylesheet" href="/style/takeFile.css">
+</head>
+<body>
+
+  <% if (adminUpdate) { %>
+    <div class="card">
+      <h1>Upload File</h1>
+      <form class="upload-form" enctype="multipart/form-data" action="/home/adminUpdate/<%= id %>" method="post">
+        <label class="upload-box">
+          <img src="/images/icons/icon-upload.svg" alt="upload-icon" id="placeholder-img">
+          <span id="upload-text">Drag and drop or click to upload</span>
+          <input type="file" name="img" accept="image/jpeg, image/png" required />
+        </label>
+        <div class="upload-limit"><img src="/images/icons/icon-info.svg" alt="upload-limit-icon"> Upload your photo (JPG, JPEG, PNG; max size 5MB)</div>
+        <button type="submit">Save</button>
+        <div class="error-message"></div>
+      </form>
+    </div>
+
+  <% } else if (userAdminUpdate) { %>
+    <div class="card">
+      <h1>Upload File</h1>
+      <form class="upload-form" enctype="multipart/form-data" action="/stcolumbus/jaj/ekdara/admin/update/img/<%= id %>" method="post">
+        <label class="upload-box">
+          <img src="/images/icons/icon-upload.svg" alt="upload-icon">
+          <span id="upload-text">Drag and drop or click to upload</span>
+          <input type="file" name="img" accept="image/jpeg, image/png" required />
+        </label>
+        <div class="upload-limit"><img src="/images/icons/icon-info.svg" alt="upload-limit-icon"> Upload your photo (JPG, JPEG, PNG; max size 5MB)</div>
+        <button type="submit">Save</button>
+        <div class="error-message"></div>
+      </form>
+    </div>
+
+  <% } else if (galleryUpdate) { %>
+    <div class="card">
+      <h1>Upload File</h1>
+      <form class="upload-form" enctype="multipart/form-data" action="/home/galleryUpdate/<%= id %>" method="post">
+        <label class="upload-box">
+          <img src="/images/icons/icon-upload.svg" alt="upload-icon" id="placeholder-img">
+          <span id="upload-text">Drag and drop or click to upload</span>
+          <input type="file" name="img" accept="image/jpeg, image/png" required />
+        </label>
+        <div class="upload-limit"><img src="/images/icons/icon-info.svg" alt="upload-limit-icon"> Upload your photo (JPG, JPEG, PNG; max size 5MB)</div>
+        <button type="submit">Save</button>
+        <div class="error-message"></div>
+      </form>
+    </div>
+
+  <% } else if (noticeUpdate) { %>
+    <div class="card">
+      <h1>Upload File</h1>
+      <form class="upload-form" enctype="multipart/form-data" action="/home/noticeUpdate/<%= id %>" method="post">
+        <label class="upload-box">
+          <img src="/images/icons/icon-upload.svg" alt="upload-icon" id="placeholder-img">
+          <span id="upload-text">Drag and drop or click to upload</span><!-- keep the name="img" so backend matches -->
+          <input type="file" name="img" accept="application/pdf,image/jpeg,image/png" required />
+        </label>
+        <div class="upload-limit">
+          <img src="/images/icons/icon-info.svg" alt="upload-limit-icon">Upload your file (PDF, JPG, JPEG, PNG; max size 5MB)</div>
+        <button type="submit">Save</button>
+        <div class="error-message"></div>
+      </form>
+    </div>
+
+  <% } else { %>
+    <h1>No file needs to be uploaded</h1>
+  <% } %>
+
+  <script>
+    const forms = document.querySelectorAll( '.upload-form' );
+
+forms.forEach( form => {
+    const fileInput = form.querySelector( 'input[type="file"]' );
+    const errorMessage = form.querySelector( '.error-message' );
+    const uploadBox = form.querySelector( '.upload-box' );
+    const uploadText = uploadBox.querySelector( '#upload-text' );
+
+    // Drag & drop
+    uploadBox.addEventListener( 'dragover', e => {
+        e.preventDefault();
+        uploadBox.style.backgroundColor = 'rgba(194,194,194,0.25)';
+    } );
+
+    uploadBox.addEventListener( 'dragleave', e => {
+        e.preventDefault();
+        uploadBox.style.backgroundColor = 'rgba(194,194,194,0.15)';
+    } );
+
+    uploadBox.addEventListener( 'drop', e => {
+        e.preventDefault();
+        fileInput.files = e.dataTransfer.files;
+        showFileName( fileInput.files[ 0 ] );
+    } );
+
+    // Show file name when file is selected
+    fileInput.addEventListener( 'change', () => {
+        showFileName( fileInput.files[ 0 ] );
+    } );
+
+    function showFileName ( file ) {
+        if ( !file ) return;
+        uploadText.textContent = file.name;
+    }
+
+    // Form validation
+    form.addEventListener( 'submit', function ( e ) {
+        errorMessage.innerText = '';
+        const file = fileInput.files[ 0 ];
+
+        if ( !file ) {
+            errorMessage.innerText = 'Please select a file.';
+            e.preventDefault();
+            return;
+        }
+
+        // Check if this is the noticeUpdate form
+        const isNoticeUpdate = form.action.includes( '/home/noticeUpdate/' );
+
+        // Allowed file types
+        let validTypes;
+        if ( isNoticeUpdate ) {
+            validTypes = [ "application/pdf", "image/jpeg", "image/png", "image/jpg" ];
+        } else {
+            validTypes = [ "image/jpeg", "image/png", "image/jpg" ];
+        }
+
+        const maxSize = 5 * 1024 * 1024; // 5MB
+
+        if ( !validTypes.includes( file.type ) ) {
+            errorMessage.innerText = isNoticeUpdate
+                ? 'Only PDF, JPG, JPEG, or PNG files are allowed.'
+                : 'Only JPG, JPEG, or PNG files are allowed.';
+            e.preventDefault();
+            return;
+        }
+
+        if ( file.size > maxSize ) {
+            errorMessage.innerText = 'File size must not exceed 5MB.';
+            e.preventDefault();
+            return;
+        }
+    } );
+} );
+
+  </script>
+
+</body>
+</html>

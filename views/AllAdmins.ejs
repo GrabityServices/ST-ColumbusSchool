@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>All Admins</title>
+  <!-- Unified dashboard stylesheet is loaded after inline styles below. -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.0/css/all.min.css" integrity="sha512-ApSLB1Pd3/bZN8fWB/RG9YhN/7bd9Hkf3AGaE2mPfebjrxagjuBtx2GcgdqIlJkUzwylBo61r9Xa9NmgBI0swA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <script src="/script/admin.js" defer></script>
+  <script src="/script/admin-tabs.js" defer></script> 
+
+<style>
+/* DATABASE BACKUP INDICATOR */
+
+.backup-monitor {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.backup-monitor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.backup-monitor-header h3 {
+  font-size: 16px;
+  margin: 0;
+}
+
+.backup-status-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 11px;
+  border-radius: 30px;
+}
+
+.backup-status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.backup-monitor.success {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+}
+
+.backup-monitor.success .backup-status-label {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+.backup-monitor.warning {
+  border-color: #fde68a;
+  background: #fffbeb;
+}
+
+.backup-monitor.warning .backup-status-label {
+  color: #a16207;
+  background: #fef3c7;
+}
+
+.backup-monitor.danger {
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.backup-monitor.danger .backup-status-label {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+.backup-monitor-message {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #555;
+}
+
+.backup-monitor-meta {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 13px;
+  padding-top: 12px;
+  border-top: 1px solid #e5e7eb;
+  font-size: 12px;
+  color: #777;
+}
+
+.backup-monitor-action {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 10px 15px;
+  background: #171717;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.backup-monitor-action:hover {
+  background: #333;
+}
+
+.backup-monitor-loading {
+  color: #777;
+  font-size: 13px;
+  margin-top: 12px;
+}
+.sidebar-account-avatar {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e5e7eb;
+}
+
+.sidebar-account-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+</style>
+
+  <link rel="stylesheet" href="/style/admin-redesign.css" />
+
+
+</head>
+<body>
+<%
+  const sessionUniqId = String(jwtData?.uniqId || '');
+  const isSuperAdmin = Boolean(supAd);
+  const isEditor = !isSuperAdmin && sessionUniqId.charAt(1).toUpperCase() === 'E';
+  const isTeacher = !isSuperAdmin && !isEditor;
+  const canManageWebsite = isSuperAdmin || isEditor;
+%>
+
+  <!-- HEADER -->
+  <header class="header">
+    <h1 class="page-title"><%= isSuperAdmin ? "Admin" : (isEditor ? "Editor" : "Teacher") %> Dashboard</h1>
+    <nav class="header-nav">
+      <button onclick="location.href='/'" class="head-btn" title="Open website">
+        <i class="fa-solid fa-house"></i><span> Website</span>
+      </button>
+      <button onclick="location.href='/stcolumbus/admin/manage/change/pass'" class="head-btn" title="Change Password">
+        <i class="fa-solid fa-key"></i><span> Change Password</span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="admin-app-layout">
+    <aside class="admin-sidebar" aria-label="Admin sections">
+      <div class="sidebar-heading">
+        <span class="sidebar-eyebrow">MANAGEMENT</span>
+      </div>
+
+      <nav class="admin-tab-nav" role="tablist" aria-label="Dashboard sections" aria-orientation="vertical">
+        <span class="sidebar-group-label">WORKSPACE</span>
+        <button class="admin-tab-button is-active" id="tab-overview" type="button"
+          role="tab" aria-selected="true" aria-controls="panel-overview" data-tab="overview">
+          <i class="fa-solid fa-grid-2" aria-hidden="true"></i><span>Dashboard</span>
+        </button>
+
+        <% if (canManageWebsite) { %>
+          <span class="sidebar-group-label">WEBSITE MANAGEMENT</span>
+          <button class="admin-tab-button" id="tab-leadership" type="button" role="tab" aria-selected="false" aria-controls="panel-leadership" data-tab="leadership">
+            <i class="fa-solid fa-user-tie" aria-hidden="true"></i><span>Leadership</span>
+          </button>
+          <button class="admin-tab-button" id="tab-gallery" type="button" role="tab" aria-selected="false" aria-controls="panel-gallery" data-tab="gallery">
+            <i class="fa-regular fa-images" aria-hidden="true"></i><span>Gallery Images</span>
+          </button>
+          <button class="admin-tab-button" id="tab-notices" type="button" role="tab" aria-selected="false" aria-controls="panel-notices" data-tab="notices">
+            <i class="fa-regular fa-bell" aria-hidden="true"></i><span>Notices</span>
+          </button>
+          <button class="admin-tab-button" id="tab-videos" type="button" role="tab" aria-selected="false" aria-controls="panel-videos" data-tab="videos">
+            <i class="fa-solid fa-film" aria-hidden="true"></i><span>Videos</span>
+          </button>
+          <span class="sidebar-group-label">SCHOOL OPERATIONS</span>
+          <button class="admin-tab-button" id="tab-admission" type="button" role="tab" aria-selected="false" aria-controls="panel-admission" data-tab="admission">
+            <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span>Admissions</span>
+          </button>
+        <% } %>
+
+        <span class="sidebar-group-label">ACADEMICS</span>
+        <button class="admin-tab-button" id="tab-exams" type="button" role="tab" aria-selected="false" aria-controls="panel-exams" data-tab="exams">
+          <i class="fa-solid fa-file-circle-check" aria-hidden="true"></i><span>Exam &amp; Results</span>
+        </button>
+
+          <span class="sidebar-group-label">SYSTEM</span>
+          <button class="admin-tab-button" id="tab-admins" type="button" role="tab" aria-selected="false" aria-controls="panel-admins" data-tab="admins">
+            <i class="fa-solid fa-users-gear" aria-hidden="true"></i><span>Admin Accounts</span>
+          </button>
+      </nav>
+
+   <%
+  const loggedInAdmin = Array.isArray(data)
+    ? data.find(admin =>
+        String(admin.uniqId) === String(jwtData?.uniqId)
+      )
+    : null;
+%>
+
+<div class="sidebar-footer sidebar-account">
+  <% if (loggedInAdmin) { %>
+
+    <div class="sidebar-account-info">
+
+      <div class="sidebar-account-avatar">
+        <% if (loggedInAdmin.img) { %>
+          <img
+            src="<%= loggedInAdmin.img %>"
+            alt="<%= loggedInAdmin.name %>"
+          >
+        <% } else { %>
+          <i class="fa-solid fa-user"></i>
+        <% } %>
+      </div>
+
+      <div class="sidebar-account-text">
+        <strong title="<%= loggedInAdmin.name %>">
+          <%= loggedInAdmin.name %>
+        </strong>
+
+        <span>ID: <%= loggedInAdmin.uniqId %></span>
+
+        <small>
+          <%= isSuperAdmin ? 'Super Admin' : isEditor ? 'Editor' : 'Asst. Teacher' %>
+        </small>
+      </div>
+
+    </div>
+
+  <% } else { %>
+
+    <div class="sidebar-account-info">
+      <div class="sidebar-account-avatar">
+        <i class="fa-solid fa-user"></i>
+      </div>
+
+      <div class="sidebar-account-text">
+        <strong><%= jwtData?.name || 'Admin session' %></strong>
+        <span>Account details unavailable</span>
+      </div>
+    </div>
+
+  <% } %>
+
+  <button
+    id="logout-btn"
+    class="sidebar-logout-btn"
+    type="button"
+    title="Log out"
+    aria-label="Log out"
+  >
+    <i class="fa-solid fa-right-from-bracket"></i>
+  </button>
+</div>
+    </aside>
+
+    <main class="admin-main">
+      <section class="admin-tab-panel overview-panel is-active" id="panel-overview"
+        role="tabpanel" aria-labelledby="tab-overview" data-panel="overview">
+        <div class="overview-welcome">
+          <div>
+            <span class="section-kicker">OVERVIEW</span>
+            <h2>Welcome to your dashboard</h2>
+            <p><%= isTeacher ? "Access your teaching and examination tools from one organised workspace." : "Manage school operations and website content from one organised workspace." %></p>
+          </div>
+          <span class="overview-live"><span></span> Workspace ready</span>
+        </div>
+        <div>
+           <button class="overview-stat" type="button" data-go-tab="admins">
+            <span class="stat-icon stat-blue"><i class="fa-solid fa-users-gear"></i></span>
+            <strong><%= Array.isArray(data) ? data.length : 0 %></strong>
+            <span>Admin accounts</span><small>Open section <i class="fa-solid fa-arrow-right"></i></small>
+          </button>
+        </div>
+
+        <% if (canManageWebsite) { %>
+        <div class="overview-stat-grid">
+          <button class="overview-stat" type="button" data-go-tab="leadership">
+            <span class="stat-icon stat-purple"><i class="fa-solid fa-user-tie"></i></span>
+            <strong><%= Array.isArray(admins) ? admins.length : 0 %></strong>
+            <span>Leadership profiles</span><small>Open section <i class="fa-solid fa-arrow-right"></i></small>
+          </button>
+          <button class="overview-stat" type="button" data-go-tab="gallery">
+            <span class="stat-icon stat-green"><i class="fa-regular fa-images"></i></span>
+            <strong><%= Array.isArray(images) ? images.reduce((total, group) => total + (Array.isArray(group) ? group.reduce((n, titleGroup) => n + (Array.isArray(titleGroup) ? titleGroup.length : 0), 0) : 0), 0) : 0 %></strong>
+            <span>Gallery images</span><small>Open section <i class="fa-solid fa-arrow-right"></i></small>
+          </button>
+          <button class="overview-stat" type="button" data-go-tab="notices">
+            <span class="stat-icon stat-orange"><i class="fa-regular fa-bell"></i></span>
+            <strong><%= Array.isArray(notices) ? notices.length : 0 %></strong>
+            <span>Notices</span><small>Open section <i class="fa-solid fa-arrow-right"></i></small>
+          </button>
+          <button class="overview-stat" type="button" data-go-tab="videos">
+            <span class="stat-icon stat-cyan"><i class="fa-solid fa-film"></i></span>
+            <strong><%= Array.isArray(videoEmbed) ? videoEmbed.length : 0 %></strong>
+            <span>Video embeds</span><small>Open section <i class="fa-solid fa-arrow-right"></i></small>
+          </button>
+          <button class="overview-stat" type="button" data-go-tab="admission">
+            <span class="stat-icon stat-red"><i class="fa-solid fa-graduation-cap"></i></span>
+            <strong><i class="fa-solid fa-arrow-up-right-from-square"></i></strong>
+            <span>Admission tools</span><small>Open section <i class="fa-solid fa-arrow-right"></i></small>
+          </button>
+        </div>
+        <% } %>
+
+<% if (canManageWebsite && isSuperAdmin) { %>
+<!-- DATABASE EXPORT SHORTCUTS -->
+
+<div class="overview-stat-grid">
+
+  <a
+    class="overview-stat"
+    href="/data/admin/export"
+    style="text-decoration:none;"
+  >
+    <span class="stat-icon stat-blue">
+      <i class="fa-solid fa-database"></i>
+    </span>
+
+    <strong>Database</strong>
+
+    <span>Export Collections</span>
+
+    <small>
+      CSV, JSON & Complete ZIP
+      <i class="fa-solid fa-arrow-right"></i>
+    </small>
+
+  </a>
+
+
+  <a
+    class="overview-stat"
+    href="/data/admin/export/assets"
+    style="text-decoration:none;"
+  >
+    <span class="stat-icon stat-green">
+      <i class="fa-solid fa-folder-closed"></i>
+    </span>
+
+    <strong>Assets ZIP</strong>
+
+    <span>Website Files Backup</span>
+
+    <small>
+      Download All Assets
+      <i class="fa-solid fa-download"></i>
+    </small>
+
+  </a>
+
+</div>
+
+<!-- DATABASE BACKUP MONITOR -->
+
+<div
+  class="backup-monitor"
+  id="backupMonitor"
+>
+
+  <div class="backup-monitor-header">
+
+    <h3>
+      <i class="fa-solid fa-shield-halved"></i>
+      Database Backup Monitor
+    </h3>
+
+    <span
+      class="backup-status-label"
+      id="backupStatusLabel"
+    >
+      <span class="backup-status-dot"></span>
+      Checking...
+    </span>
+
+  </div>
+
+  <p
+    class="backup-monitor-message"
+    id="backupStatusMessage"
+  >
+    Checking your latest complete database backup...
+  </p>
+
+  <div class="backup-monitor-meta">
+
+    <span id="backupLastDate">
+      Last backup: Checking...
+    </span>
+
+    <span id="backupAge">
+      Backup age: --
+    </span>
+
+  </div>
+
+  <a
+    href="/data/admin/export"
+    class="backup-monitor-action"
+  >
+    <i class="fa-solid fa-download"></i>
+    Export Database Now
+  </a>
+
+</div>
+
+        <% } %>
+        <div class="overview-help-card" style="display:block;margin-bottom:16px">
+          <h3>Student & Result Tools</h3>
+          <p style="margin:8px 0;display:flex;gap:10px;flex-wrap:wrap">
+            <a class="link-btn" href="/stcolumbus/jaj/ekdara/admin/tools/students/manage">Student Management</a>
+            <a class="link-btn" href="/stcolumbus/jaj/ekdara/admin/tools/temporary-result">Temporary Result Generator</a>
+            <% if (supAd) { %>
+              <a class="link-btn" href="/stcolumbus/jaj/ekdara/admin/tools/control-center">Admin & Editor Control Center</a>
+              <a class="link-btn" href="/stcolumbus/jaj/ekdara/admin/tools/sessions">Academic Sessions</a>
+              <a class="link-btn" href="/stcolumbus/jaj/ekdara/admin/tools/popups">Home Page Popups</a>
+            <% } %>
+          </p>
+        </div>
+        <div class="overview-help-card">
+          <div class="help-icon"><i class="fa-regular fa-lightbulb"></i></div>
+          <div>
+            <h3>Quick tip</h3>
+            <p>Use the left navigation to switch between content areas. Your existing edit, upload, delete and management links remain available inside their respective sections.</p>
+          </div>
+        </div>
+      </section>
+    <!-- FIRST SECTION -->
+    
+<section class="first-section admin-tab-panel"
+    id="panel-admins"
+    role="tabpanel"
+    aria-labelledby="tab-admins"
+    data-panel="admins"
+    hidden>
+
+    <h2>Admins Accounts</h2>
+
+    <a class="exam-tool-card exam-card-blue"
+       href="/stcolumbus/admin/manage/signup">
+
+        <span class="exam-tool-icon">
+            <i class="fa-solid fa-user-plus"></i>
+        </span>
+
+        <strong>Add Admin</strong>
+        <small>Add new Admin</small>
+
+        <span class="exam-tool-action">
+            Open tool <i class="fa-solid fa-arrow-right"></i>
+        </span>
+    </a>
+
+    <div class="card-container">
+
+        <% if (!Array.isArray(data) || data.length === 0) { %>
+
+            <p>No admins found.</p>
+
+        <% } else { %>
+
+            <% data.forEach(admin => { %>
+
+                <div class="admin-card">
+
+                    <img
+                        src="<%= admin.img %>"
+                        alt="<%= admin.name %>'s avatar"
+                    />
+
+                    <div class="admin-details">
+
+                        <p>
+                            <strong>Name:</strong>
+                            <%= admin.name %>
+                        </p>
+
+                        <p>
+                            <strong>Email:</strong>
+                            <%= admin.email %>
+                        </p>
+
+                        <p>
+                            <strong>Unique ID:</strong>
+                            <%= admin.uniqId %>
+                        </p>
+
+                        <p>
+                            <strong>Role:</strong>
+                            <%= admin.role.toUpperCase() %>
+                        </p>
+
+                        <p>
+                            <strong>Blocked:</strong>
+                            <%= admin.blocked ? "Yes" : "No" %>
+                        </p>
+
+                        <p>
+                            <strong>Last Login:</strong>
+                            <%= admin.lastLogin %>
+                        </p>
+
+                    </div>
+
+                    <div class="btns">
+
+                        <% if (supAd) { %>
+
+                            <% if (admin.role === "superadmin") { %>
+
+                                <!-- SUPER ADMIN: OWN PROFILE ONLY -->
+
+                                <% if (
+                                    currentAdminId &&
+                                    admin.uniqId.toString() === currentAdminId.toString() &&
+                                    admin.uniqId !== "1111D"
+                                ) { %>
+
+                                    <button
+                                        type="button"
+                                        onclick="location.href='/stcolumbus/jaj/ekdara/admin/update/img/<%= admin._id %>'"
+                                        class="link-btn">
+                                        Update My Image
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onclick="location.href='/stcolumbus/jaj/ekdara/admin/update/det/<%= admin._id %>'"
+                                        class="link-btn">
+                                        Update My Details
+                                    </button>
+
+                                <% } %>
+
+                            <% } %>
+
+
+                            <!-- ADMIN MANAGEMENT -->
+
+                            <% if (admin.uniqId !== "1111D") { %>
+
+                                <% if (
+                                    (admsc > 1 && admin.role !== "superadmin") ||
+                                    (admin.role === "superadmin" && superAdminCount > 1)
+                                ) { %>
+
+                                    <button
+                                        type="button"
+                                        onclick="location.href='/stcolumbus/jaj/ekdara/admin/delete/<%= admin._id %>'"
+                                        class="link-btn">
+                                        Delete Admin
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onclick="location.href='/stcolumbus/jaj/ekdara/admin/update/det/superadmin/<%= admin._id %>'"
+                                        class="link-btn">
+                                        Update Access Control Or Block Admin
+                                    </button>
+
+                                <% } %>
+
+                            <% } %>
+
+
+                        <% } else { %>
+
+                            <!-- NORMAL ADMIN PROFILE UPDATE -->
+
+                            <button
+                                type="button"
+                                onclick="location.href='/stcolumbus/jaj/ekdara/admin/update/img/<%= admin._id %>'"
+                                class="link-btn">
+                                Update Img
+                            </button>
+
+                            <button
+                                type="button"
+                                onclick="location.href='/stcolumbus/jaj/ekdara/admin/update/det/<%= admin._id %>'"
+                                class="link-btn">
+                                Update Details
+                            </button>
+
+                        <% } %>
+
+                    </div>
+
+                </div>
+
+            <% }) %>
+
+        <% } %>
+
+    </div>
+
+</section>
+
+    <!-- SECOND SECTION -->
+    <% if (canManageWebsite) { %><section class="second-section admin-tab-panel" id="panel-leadership" role="tabpanel" aria-labelledby="tab-leadership" data-panel="leadership" hidden>
+      <h2>Principal & Director Information</h2>
+      <div class="director-principle-container">
+        <% if (typeof admins !=='undefined' && admins && admins.length> 0) {%> <% admins.forEach(admin=> { %>
+        <ul>
+          <li class="school-heads"><img src="<%= admin.img %>" alt="<%= admin.name %>" /></li>
+          <div class="inner-dir-and-principle">
+              <li><strong>Name: </strong><span><%= admin.name %></span></li>
+              <li><strong>Id No: </strong><span><%= admin.unqId %></span></li>
+              <li><strong>Email: </strong><span><%= admin.email %></span></li>
+              <li><strong>Position: </strong><span><%= admin.position %></span></li>
+              <li><strong>Qualification: </strong><span><%= admin.quli %></span></li>
+              <li><strong>Age: </strong><span><%= admin.age %></span></li>
+              <li><strong>Gender: </strong><span><%= admin.gender %></span></li>
+            </div>
+            <div class="updated-head-image">
+              <%if(!supAd){%>
+              <a href="/home/adminUpdate/<%=admin._id %>">Update Img</a>
+              <a href="/home/adminUpdate/details/<%=admin._id %>">Update details</a>
+              <%} %>
+            </div>
+          </ul>
+          <% }); %> <% } else { %>
+          <p>No admins found or admins data is not available.</p>
+          <% } %>
+        </div>
+    </section><% } %>
+
+    <!-- THIRD SECTION -->
+    <% if (canManageWebsite) { %><section class="gallery-section admin-tab-panel" id="panel-gallery" role="tabpanel" aria-labelledby="tab-gallery" data-panel="gallery" hidden>
+        <div class="galley-section-heading">
+          <h2>Gallery Section Images</h2>
+          <% if (!supAd && data[0] && data[0].uniqId.charAt(1) === 'E') { %>
+          <a class="btn new-event" href="/home/gallery/new"
+            >+ Set a new Event <%= data[0].uniqId %></a
+          >
+          <% } %>
+        </div>
+        <div class="gallery-header">
+          <div class="event">
+            <% images.slice().reverse().forEach(eventGroup=> { %>
+            <!-- eventGroup = one event date with titles inside -->
+            <h1><%= eventGroup[0][0].EventDate %></h1>
+            <div class="datesect">
+              <% eventGroup.forEach(titleGroup=> { %>
+              <!-- titleGroup = one title group inside this event date -->
+              <h3><%= titleGroup[0].title %></h3>
+              <div class="images">
+                <% titleGroup.forEach(item=> { %>
+                <div class="img">
+                  <img loading="lazy" src="<%= item.img %>" alt="<%= item.title %>" />
+                  <% if (!supAd && data[0] && data[0].uniqId.charAt(1) === 'E' ) { %>
+                  <a class="btn" href="/home/galleryUpdate/<%= item._id %>">Update Img</a>
+                  <a
+                    class="btn"
+                    href="/home/galleryUpdate/details/<%= item._id %>"
+                    >Update details</a
+                  >
+                  <% if (titleGroup.length> 3) { %>
+                  <a
+                    class="btn delete"
+                    href="/home/galleryDelete/<%= item._id %>"
+                    >Delete</a
+                  >
+                  <% } %> <% } %>
+                </div>
+                <% }) %> <% if (!supAd && data[0] && data[0].uniqId.charAt(1) === 'E') { %>
+                <a
+                  class="btn new-event"
+                  href="/home/gallery/new?date=<%= eventGroup[0][0].EventDate%>&title=<%= titleGroup[0].title %>"
+                  >+ Add Image</a
+                >
+                <% } %>
+              </div>
+              <% }) %>
+            </div>
+            <% }) %>
+          </div>
+        </div>
+    </section><% } %>
+
+    <!-- FOURTH PAGE -->
+    <% if (canManageWebsite) { %><section class="fourth-section admin-tab-panel" id="panel-notices" role="tabpanel" aria-labelledby="tab-notices" data-panel="notices" hidden>
+        <div class="fourth-section-heading-and-btn">
+          <h2>Notices Section</h2>
+          <% if (!supAd && data[0] && data[0].uniqId.charAt(1) === 'E') { %>
+          <a class="new-notice-btn" href="/home/notice/new">+ New Notice</a>
+          <% } %>
+        </div>
+
+        <div class="fourth-section-outer">
+          <% notices.forEach(notice => { %>
+          <div class="fourth-section-card">
+            <!-- IMAGE / PDF -->
+            <% if (notice.img) { const regex = /\.pdf$/i; if
+            (!regex.test(notice.img)) { %>
+            <!-- If it's an image -->
+            <img loading="lazy" 
+              src="<%= notice.img %>"
+              alt="<%= notice.title %>"
+              class="notice-img"
+            />
+            <a class="btn" href="<%= notice.img %>" target="_blank" download=""
+              >Download</a
+            >
+
+            <% if (!supAd && data[0] && data[0].uniqId.charAt(1) === 'E') { %>
+            <a class="btn" href="/home/noticeUpdate/<%= notice._id %>">
+              <% if (notice.img) { %>Update Image<% } else { %>Add Image | PDF<%
+              } %>
+            </a>
+            <% } %> <% } else { %>
+            <!-- If it's a PDF -->
+            <iframe
+              class="notice-pdf"
+              src="<%= notice.img %>"
+              frameborder="0"
+            ></iframe>
+            <a class="btn" href="<%= notice.img %>" target="_blank">Download</a>
+
+            <% if (!supAd && data[0] && data[0].uniqId.charAt(1) === 'E') { %>
+            <a class="btn" href="/home/noticeUpdate/<%= notice._id %>">
+              <% if (notice.img) { %>Update PDF<% } else { %>Add Image | PDF<% }
+              %>
+            </a>
+            <% } %> <% } } %>
+
+            <!-- SUBJECT -->
+            <h3 class="notice-title"><%= notice.title %></h3>
+
+            <!-- NOTICE MESSAGE -->
+            <p class="notice-text"><%= notice.mess %></p>
+
+            <!-- ACTION BUTTONS -->
+            <% if (!supAd && data[0] && data[0].uniqId.charAt(1) === 'E') { %>
+            <div class="btn-group">
+              <a class="btn" href="/home/noticeUpdate/details/<%= notice._id %>"
+                >Update Details</a
+              >
+              <a class="btn delete" href="/home/noticeDelete/<%= notice._id %>"
+                >Delete</a
+              >
+            </div>
+            <% } %>
+
+            <!-- DATE -->
+            <p class="notice-date"><%= notice.messDate %></p>
+          </div>
+          <% }); %>
+        </div>
+    </section><% } %>
+
+    <!-- FIFTH PAGE -->
+    <% if (canManageWebsite) { %><section class="sixth-section admin-tab-panel" id="panel-videos" role="tabpanel" aria-labelledby="tab-videos" data-panel="videos" hidden>
+        <div class="sixth-section-heading">
+          <h2>Videos</h2>
+          <% if (!supAd && data[0] && data[0].uniqId.charAt(1) === 'E') { %>
+          <a class="new-video-btn" href="/home/video/embedded/new">+ New Video Embed Code</a>
+          <% } %>
+        </div>
+
+        <div class="sixth-section-outer">
+          <% videoEmbed.forEach(video => { %>
+          <div class="sixth-section-card">
+            <!-- VIDEO EMBED CODE -->
+            <div class="video-embed"><%- video.videoEmbed %></div>
+
+            <!-- ACTION BUTTONS -->
+            <% if (!supAd && data[0] && data[0].uniqId.charAt(1) === 'E') { %>
+            <div class="btn-group">
+              <a class="btn" href="/home/video/embedded/update/<%= video._id %>"
+                >Update Embed Code</a
+              >
+              <a class="btn delete" href="/home/video/embedded/delete/<%= video._id %>"
+                >Delete</a
+              >
+            </div>
+            <% } %>
+            <!-- DATE -->
+            <p class="video-date">
+              Added on: <%= video.updatedAt.toLocaleDateString("en-US", { year:
+              'numeric', month: 'long', day: 'numeric' }) %>
+            </p>
+          </div>
+          <% }); %>
+        </div>
+    </section><% } %>
+
+    <!-- SIXTH PAGE -->
+    <% if (canManageWebsite) { %><section class="fifth-section admin-tab-panel" id="panel-admission" role="tabpanel" aria-labelledby="tab-admission" data-panel="admission" hidden>
+        <div class="fifth-section-heading">
+          <% const parts = fees.lastChanged.split(/[- :]/); %>
+          <h2>Admission</h2>
+          <!-- <span>Last Update:&nbsp;&nbsp;&nbsp;&nbsp; <%= parts[2] %> - <%= parts[1]%> - <%= parts[0] %></span> -->
+        </div>
+
+        <!-- <div class="table-section">
+          <h3>Tuition Fee</h3>
+          <table>
+            <tr>
+              <th>Class</th>
+              <th>Admission Fee</th>
+              <th>Monthly Fee</th>
+            </tr>
+            <tr>
+              <td>Nursery - UKG</td>
+              <td>₹<%=fees.tutionfee.nurUkg.addfee %></td>
+              <td>₹<%=fees.tutionfee.nurUkg.monthly %></td>
+            </tr>
+            <tr>
+              <td>Class I - V</td>
+              <td>₹<%=fees.tutionfee.oneFive.addfee %></td>
+              <td>₹<%=fees.tutionfee.oneFive.monthly %></td>
+            </tr>
+            <tr>
+              <td>Class VI - VIII</td>
+              <td>₹<%=fees.tutionfee.sixEight.addfee %></td>
+              <td>₹<%=fees.tutionfee.sixEight.monthly %></td>
+            </tr>
+            <tr>
+              <td>Class IX - X</td>
+              <td>₹<%=fees.tutionfee.nineTen.addfee %></td>
+              <td>₹<%=fees.tutionfee.nineTen.monthly %></td>
+            </tr>
+          </table>
+        </div> -->
+
+        <!-- <div class="table-section">
+          <h3>Transports Fee</h3>
+          <table>
+            <tr>
+              <th>Distance</th>
+              <th>Fees Per Months</th>
+            </tr>
+            <tr>
+              <td>1KM-4KM</td>
+              <td>₹<%=fees.transport.oneKm %></td>
+            </tr>
+            <tr>
+              <td>5KM-10KM</td>
+              <td>₹<%=fees.transport.fiveKm %></td>
+            </tr>
+            <tr>
+              <td>11KM-15KM</td>
+              <td>₹<%=fees.transport.elevenKm %></td>
+            </tr>
+            <tr>
+              <td>16KM-20KM</td>
+              <td>₹<%=fees.transport.sixteenKm %></td>
+            </tr>
+            <tr>
+              <td>20KM+</td>
+              <td>₹<%=fees.transport.twentyPlush %>+50 / 5KM</td>
+            </tr>
+          </table>
+        </div> -->
+
+        <!-- <div class="table-section">
+          <h3>School Uniform</h3>
+          <table>
+            <tr>
+              <th>Dress Kit</th>
+              <th>Price</th>
+            </tr>
+            <tr>
+              <td>Regular Dress</td>
+              <td><%=fees.schoolUniform.regular %></td>
+            </tr>
+            <tr>
+              <td>Game Uniform</td>
+              <td><%=fees.schoolUniform.gameUniform %></td>
+            </tr>
+            <tr>
+              <td>Tie</td>
+              <td><%=fees.schoolUniform.tie %></td>
+            </tr>
+            <tr>
+              <td>Belt</td>
+              <td><%=fees.schoolUniform.belt %></td>
+            </tr>
+            <tr>
+              <td>ID card</td>
+              <td><%=fees.schoolUniform.IDcard %></td>
+            </tr>
+            <tr title="If you want to from us">
+              <td>Shoes & Socks Pair</td>
+              <td><%=fees.schoolUniform.shoesSocks %></td>
+            </tr>
+          </table>
+        </div> -->
+
+        <div class="update-links">
+          <!-- <div class="update-link-first">
+            <% if(!supAd && data[0] && data[0] && data[0].uniqId.charAt(1) === 'E'){ %>
+            <a href="/home/feeUpdate">Update Fees</a>
+            <%} %>
+          </div> -->
+          <div class="update-link-second">
+            <% if(supAd){ %>
+            <a
+              href="/home/admission/handeladmission/superadmin"
+              title="Click to view all request for document verification."
+              >Request for DV</a
+            >
+            <a
+              href="/home/contact/forms/superadmin"
+              title="Click to view all contact requests."
+              >Contact requests fulfilled</a
+            >
+            <%}else {%>
+            <a
+              href="/home/admission/handeladmission/editor"
+              title="Click to view counseling requests assigned to you as an editor."
+              >Counseling Request</a
+            >
+            <a
+              href="/home/contact/forms/editor"
+              title="Click to view all contact requests submitted through the website."
+              >Contact requests</a
+            >
+            <%} %>
+            <a
+              href="/home/admission/handeladmission/allDone"
+              title="Click to view all student who successfully get the admission."
+              >Admission Completed</a
+            >
+          </div>
+        </div>
+    </section><% } %>
+    
+    <!-- EXAM & RESULTS -->
+    <section class="admin-tab-panel exams-panel" id="panel-exams" role="tabpanel"
+      aria-labelledby="tab-exams" data-panel="exams" hidden>
+      <div class="exams-heading">
+        <div>
+          <span class="section-kicker">ACADEMIC WORKSPACE</span>
+          <h2>Exam &amp; Results</h2>
+          <p>Manage student marks, examination records, marksheets and result printing from one place.</p>
+        </div>
+      </div>
+
+      <div class="exam-tool-grid">
+              <a class="exam-tool-card exam-card-blue" href="/marksheet/see/classwise/marks">
+          <span class="exam-tool-icon"><i class="fa-solid fa-eye"></i></span>
+          <strong>Class-wise Marks</strong><small>View marks by class</small>
+          <span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+        <% if(!isSuperAdmin) { %>
+
+        <a class="exam-tool-card exam-card-green" href="/marksheet/new/mark-fill">
+          <span class="exam-tool-icon"><i class="fa-solid fa-pen-to-square"></i></span>
+          <strong>Fill Marks</strong><small>Enter marks using the new workflow</small>
+          <span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+
+        <a class="exam-tool-card exam-card-amber" href="/marksheet">
+          <span class="exam-tool-icon"><i class="fa-solid fa-clock-rotate-left"></i></span>
+          <strong>Old Marks Entry</strong><small>Use the previous marks-entry page</small>
+          <span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+
+        <a class="exam-tool-card exam-card-violet" href="/marksheet/schoolist-clean">
+          <span class="exam-tool-icon"><i class="fa-solid fa-list-check"></i></span>
+          <strong>Fill School List</strong><small>Manage the school student list</small>
+          <span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+
+        <a class="exam-tool-card exam-card-cyan" href="/marksheet/edit/<%= encodeURIComponent(jwtData?.email || loggedInAdmin?.email || '') %>">
+          <span class="exam-tool-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+          <strong>Edit Student Marks</strong><small>Find and update saved marks</small>
+          <span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+
+        <a class="exam-tool-card exam-card-rose" href="/marksheet/print/result">
+          <span class="exam-tool-icon"><i class="fa-solid fa-file-pdf"></i></span>
+          <strong>Print Result</strong><small>Open the result printing page</small>
+          <span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+<%}%>
+        <% if (canManageWebsite) { %>
+          <a class="exam-tool-card exam-card-slate" href="/data/admin/export">
+            <span class="exam-tool-icon"><i class="fa-solid fa-database"></i></span>
+            <strong>Export Collections</strong><small>Export data from various collections</small>
+            <span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span>
+          </a>
+          <a class="exam-tool-card exam-card-blue" href="/stcolumbus/jaj/ekdara/admin/result/print">
+            <span class="exam-tool-icon"><i class="fa-solid fa-print"></i></span>
+            <strong>Print All Results</strong><small>Print the complete result collection</small>
+            <span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span>
+          </a>
+        <% } %>
+
+        <% if (isSuperAdmin) { %>
+          <a class="exam-tool-card exam-card-red" href="/admin/marks-edit">
+            <span class="exam-tool-icon"><i class="fa-solid fa-user-shield"></i></span>
+            <strong>Admin Marks Correction</strong><small>Correct already-entered student marks</small>
+            <span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span>
+          </a>
+          <a class="exam-tool-card exam-card-indigo" href="/stcolumbus/jaj/ekdara/admin/import-students">
+          <span class="exam-tool-icon"><i class="fa-solid fa-file-import"></i></span>
+          <strong>Import Students</strong><small>Import student records in bulk</small>
+          <span class="exam-tool-action">Open tool <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+        <% } %>
+      </div>
+    </section>
+
+    
+
+    </main>
+  </div>
+
+<script>
+
+// =====================================================
+// LIVE DATABASE BACKUP MONITOR
+// =====================================================
+
+async function loadBackupStatus() {
+
+  const monitor = document.getElementById(
+    "backupMonitor"
+  );
+
+  const label = document.getElementById(
+    "backupStatusLabel"
+  );
+
+  const message = document.getElementById(
+    "backupStatusMessage"
+  );
+
+  const lastDate = document.getElementById(
+    "backupLastDate"
+  );
+
+  const age = document.getElementById(
+    "backupAge"
+  );
+
+  try {
+
+    const response = await fetch(
+      "/data/admin/export/status",
+      {
+        cache: "no-store",
+        credentials: "same-origin"
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Unable to fetch backup status");
+    }
+
+    const status = await response.json();
+
+    // Update indicator color
+    monitor.classList.remove(
+      "success",
+      "warning",
+      "danger"
+    );
+
+    monitor.classList.add(status.level);
+
+    // Update title
+    label.innerHTML = `
+      <span class="backup-status-dot"></span>
+      ${status.title}
+    `;
+
+    // Update message
+    message.textContent = status.message;
+
+    // Update dates
+    if (status.lastExport) {
+
+      const date = new Date(status.lastExport);
+
+      lastDate.textContent =
+        "Last backup: " +
+        date.toLocaleString("en-IN");
+
+      age.textContent =
+        "Backup age: " +
+        status.days +
+        " days";
+
+    } else {
+
+      lastDate.textContent =
+        "Last backup: Never";
+
+      age.textContent =
+        "Backup age: Unknown";
+
+    }
+
+  } catch (error) {
+
+    console.error(
+      "Backup Monitor Error:",
+      error
+    );
+
+    label.innerHTML = `
+      <span class="backup-status-dot"></span>
+      Status unavailable
+    `;
+
+    message.textContent =
+      "Unable to retrieve backup information. Please check your connection.";
+
+    lastDate.textContent =
+      "Last backup: Unavailable";
+
+    age.textContent =
+      "Backup age: --";
+
+  }
+
+}
+
+
+// Initial load
+loadBackupStatus();
+
+// Refresh every 5 minutes
+setInterval(loadBackupStatus, 5 * 60 * 1000);
+
+</script>
+
+</body>
+</html>

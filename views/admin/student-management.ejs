@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student Management</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fa;color:#172033;font:14px/1.5 Arial,sans-serif}
+.wrap{max-width:1150px;margin:28px auto;padding:0 16px}
+.card{background:#fff;border:1px solid #e1e6ef;border-radius:12px;padding:20px;margin:16px 0}
+h1{margin:0 0 8px}h2{margin:0 0 14px;font-size:19px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+label{display:block;font-weight:600;margin-bottom:5px}
+input,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:7px;font:inherit;background:white}
+button,.btn{display:inline-block;padding:10px 14px;background:#1d4ed8;color:white;border:0;border-radius:7px;cursor:pointer;text-decoration:none}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+td,th{text-align:left;padding:10px;border-bottom:1px solid #e5e7eb}
+a{color:#2457c5}.muted{color:#64748b}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}.toolbar input{max-width:420px;flex:1}
+.form-actions{margin-top:15px}
+.notice{padding:11px 13px;background:#ecfdf5;color:#166534;border-radius:8px;margin:12px 0}
+.session-strip{padding:12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;margin:12px 0}
+@media(max-width:600px){.card{padding:14px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<a href="/stcolumbus/jaj/ekdara/admin">← Dashboard</a>
+<h1>Student Management</h1>
+<p class="muted">Student profile fields follow the existing Student model. Class, section and roll are also stored in a separate enrollment for the selected academic session.</p>
+
+<% if (importMessage) { %><div class="notice"><%= importMessage %></div><% } %>
+<% if (importSummary) { %><div class="notice">
+Import report: New enrollments <strong><%= importSummary.created %></strong> · Already enrolled <strong><%= importSummary.alreadyEnrolled %></strong> · Existing profiles reused <strong><%= importSummary.profileMatched %></strong> · Name conflicts <strong><%= importSummary.conflicts %></strong> · Duplicate rows <strong><%= importSummary.duplicates %></strong> · Invalid rows <strong><%= importSummary.invalid %></strong>
+</div><% } %>
+
+<section class="card">
+<h2>Search student</h2>
+<form class="toolbar" method="get" action="/stcolumbus/jaj/ekdara/admin/tools/students/manage">
+<input name="q" value="<%= query || '' %>" placeholder="Admission number, student name or father name">
+<button type="submit">Search</button>
+</form>
+</section>
+
+<section class="card">
+<h2><%= student ? 'Edit student' : 'Add student manually' %></h2>
+
+<div class="session-strip">
+<strong>Enrollment session:</strong>
+<%= activeSession || 'No active session configured' %>
+<span class="muted"> — Class, section and roll changes apply to this session only. Previous session enrollments are retained.</span>
+</div>
+
+<form method="post" action="/stcolumbus/jaj/ekdara/admin/tools/students/manage/add">
+<input type="hidden" name="academicSession" value="<%= activeSession || '' %>">
+<input type="hidden" name="mode" value="<%= student ? 'edit' : 'create' %>">
+
+<div class="grid">
+<div><label>Admission Number</label><input name="admissionNo" required maxlength="30" value="<%= student?.admissionNo || '' %>" <%= student ? 'readonly' : '' %>></div>
+<div><label>Student Name</label><input name="studentName" required maxlength="100" value="<%= student?.studentName || '' %>"></div>
+<div><label>Father Name</label><input name="fatherName" required maxlength="100" value="<%= student?.fatherName || '' %>"></div>
+<div><label>Mother Name</label><input name="motherName" maxlength="100" value="<%= student?.motherName || '' %>"></div>
+
+<div>
+<label>Class (this session)</label>
+<select name="className" required>
+<% const classValue = String(student?.className || student?.class || student?.house || '').replace(/^STD[-\s]*/i,'').replace(/^CLASS[-\s]*/i,'').trim(); %>
+<option value="">Select class</option>
+<% ['Nursery','LKG','UKG','1','2','3','4','5','6','7','8'].forEach(c=>{ %>
+<option value="<%= c %>" <%= classValue===c?'selected':'' %>><%= ['1','2','3','4','5','6','7','8'].includes(c)?'Class '+c:c %></option>
+<% }) %>
+</select>
+</div>
+
+<div><label>Section (this session)</label><input name="section" required maxlength="10" value="<%= student?.section || 'A' %>"></div>
+<div><label>Roll Number (this session)</label><input type="number" name="rollNo" min="1" step="1" required value="<%= student?.rollNo ?? student?.rollNumber ?? '' %>"></div>
+
+<div><label>Date of Birth</label><input type="date" name="dateOfBirth" value="<%= student?.dateOfBirth ? new Date(student.dateOfBirth).toISOString().slice(0,10) : '' %>"></div>
+<div><label>Gender</label><select name="gender"><option value="">Select</option><% ['Male','Female','Other'].forEach(g=>{ %><option value="<%= g %>" <%= student?.gender===g?'selected':'' %>><%= g %></option><% }) %></select></div>
+<div><label>Mobile Number</label><input name="mobileNo" maxlength="20" value="<%= student?.mobileNo || '' %>"></div>
+<div><label>Student Status</label><select name="status"><option value="Active" <%= (student?.status || 'Active')==='Active'?'selected':'' %>>Active</option><option value="Inactive" <%= student?.status==='Inactive'?'selected':'' %>>Inactive</option></select></div>
+<div><label>House / Class Label</label><input name="house" maxlength="50" value="<%= student?.house || '' %>"></div>
+<div style="grid-column:1/-1"><label>Address</label><input name="address" maxlength="500" value="<%= student?.address || '' %>"></div>
+</div>
+
+<div class="form-actions">
+<button type="submit"><%= student ? 'Update Student & Current Enrollment' : 'Save Student' %></button>
+<% if(student){ %><a class="btn" style="background:#64748b" href="/stcolumbus/jaj/ekdara/admin/tools/students/manage">Cancel</a><% } %>
+</div>
+</form>
+</section>
+
+<section class="card">
+<h2>Import students from Excel / CSV</h2>
+<form method="post" enctype="multipart/form-data" action="/stcolumbus/jaj/ekdara/admin/tools/students/import">
+<div class="grid">
+<div><label>Academic Session</label><select name="academicSession" required><% sessions.forEach(s=>{ %><option value="<%= s.name %>" <%= s.name===activeSession?'selected':'' %> <%= s.status!=='active'?'disabled':'' %>><%= s.name %> <%= s.status==='active'?'(Active)':'(Closed)' %></option><% }) %></select></div>
+<div><label>Excel / CSV file</label><input type="file" name="file" accept=".xlsx,.xls,.csv" required></div>
+</div>
+<p class="muted">Supported columns: Admission No., Student Name, Father Name, Mother Name, Class, Section, RollNo. Existing student profiles are not overwritten. Existing session enrollments are skipped.</p>
+<button type="submit">Import Safely</button>
+</form>
+</section>
+
+<section class="card">
+<h2>Student records <span class="muted">(first 50 matches)</span></h2>
+<div style="overflow:auto">
+<table>
+<thead><tr><th>Admission No.</th><th>Name</th><th>Class</th><th>Section</th><th>Roll</th><th>Father</th><th>Action</th></tr></thead>
+<tbody>
+<% students.forEach(s=>{ %>
+<tr>
+<td><%= s.admissionNo %></td>
+<td><%= s.studentName %></td>
+<td><%= s.displayClass || s.className || s.house || '—' %></td>
+<td><%= s.displaySection || s.section || '—' %></td>
+<td><%= s.displayRoll ?? s.rollNo ?? '—' %></td>
+<td><%= s.fatherName || '—' %></td>
+<td><a href="/stcolumbus/jaj/ekdara/admin/tools/students/manage/<%= s._id %>">Edit</a></td>
+</tr>
+<% }) %>
+<% if(!students.length){ %><tr><td colspan="7" class="muted">No student records found.</td></tr><% } %>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</body>
+</html>

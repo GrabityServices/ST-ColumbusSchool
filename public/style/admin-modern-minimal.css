@@ -1,0 +1,190 @@
+/* =========================================================
+   ST. COLUMBUS ADMIN — MODERN MINIMAL DARK UI
+   Load after admin.css and admin-workspace-enhancements.css
+========================================================= */
+:root {
+  --adm-bg: #080f1c;
+  --adm-panel: #101c2e;
+  --adm-panel-2: #14243a;
+  --adm-border: #263b58;
+  --adm-text: #edf4ff;
+  --adm-muted: #9bb0ca;
+  --adm-accent: #62adff;
+  --adm-accent-soft: rgba(74, 156, 244, .14);
+}
+body { background: var(--adm-bg) !important; color: var(--adm-text) !important; }
+body > header.header {
+  background: rgba(11, 22, 38, .96) !important;
+  border-bottom: 1px solid var(--adm-border) !important;
+  box-shadow: 0 8px 28px rgba(0,0,0,.18) !important;
+}
+.page-title, .admin-main .admin-tab-panel h1,
+.admin-main .admin-tab-panel h2, .admin-main .admin-tab-panel h3 {
+  color: var(--adm-text) !important;
+}
+.admin-app-layout { grid-template-columns: 250px minmax(0,1fr); }
+.admin-sidebar {
+  background: #0d192a !important;
+  border-right: 1px solid var(--adm-border) !important;
+  padding: 22px 13px 12px !important;
+}
+.sidebar-group-label {
+  color: #7f9ab9 !important;
+  font-size: 10px !important;
+  letter-spacing: 1.35px !important;
+  margin: 18px 12px 7px !important;
+}
+.admin-tab-button {
+  min-height: 46px !important;
+  color: #b6c7dc !important;
+  border: 1px solid transparent !important;
+  border-radius: 11px !important;
+  padding: 11px 13px !important;
+  font-size: 13px !important;
+}
+.admin-tab-button i { color: #8ba8c8 !important; }
+.admin-tab-button:hover {
+  color: #fff !important;
+  background: rgba(76,145,220,.10) !important;
+}
+.admin-tab-button.is-active {
+  color: #eaf5ff !important;
+  background: linear-gradient(110deg, rgba(49,119,190,.30), rgba(49,119,190,.10)) !important;
+  border: 1px solid rgba(91,164,239,.28) !important;
+  box-shadow: inset 3px 0 #55a8ff;
+}
+.admin-tab-button.is-active i { color: #75bbff !important; }
+.admin-main { padding: 25px clamp(14px,2.2vw,34px) 42px !important; }
+.admin-main > .admin-tab-panel:not(.overview-panel) {
+  background: var(--adm-panel) !important;
+  border: 1px solid var(--adm-border) !important;
+  border-radius: 17px !important;
+  box-shadow: 0 16px 42px rgba(0,0,0,.18) !important;
+}
+.overview-welcome {
+  background: linear-gradient(115deg,#14243a,#112b31) !important;
+  border: 1px solid #2b4562 !important;
+  box-shadow: none !important;
+}
+.overview-welcome h2 { color: #f1f6ff !important; }
+.overview-welcome p, .admin-main .admin-tab-panel p { color: #a9bdd6 !important; }
+.overview-stat, .overview-help-card {
+  background: var(--adm-panel) !important;
+  border: 1px solid var(--adm-border) !important;
+  color: var(--adm-text) !important;
+}
+.overview-stat strong, .overview-stat > span:not(.stat-icon),
+.overview-help-card h3 { color: var(--adm-text) !important; }
+.overview-stat small, .overview-help-card p { color: var(--adm-muted) !important; }
+.sidebar-footer.sidebar-account {
+  margin-top: auto !important;
+  flex-shrink: 0;
+  background: #101f33 !important;
+  border: 1px solid rgba(121,158,199,.16) !important;
+  border-radius: 12px !important;
+  padding: 12px 10px !important;
+}
+.sidebar-account-text strong { color: #f0f6ff !important; }
+.sidebar-account-avatar { background: #1b3555 !important; color: #c5e1ff !important; }
+.sidebar-logout-btn { width: 40px !important; height: 40px !important; flex-basis: 40px !important; }
+.exams-heading { margin-bottom: 22px !important; }
+.exams-heading h2 { margin: 5px 0 8px !important; }
+.exams-heading p { color: var(--adm-muted) !important; }
+.exam-tool-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit,minmax(205px,1fr)) !important;
+  gap: 14px !important;
+}
+.exam-tool-card {
+  position: relative;
+  min-height: 174px !important;
+  padding: 19px !important;
+  overflow: hidden;
+  border: 1px solid var(--adm-border) !important;
+  border-radius: 15px !important;
+  background: linear-gradient(145deg,#14243a,#0f1b2c) !important;
+  color: var(--adm-text) !important;
+  box-shadow: 0 8px 22px rgba(0,0,0,.12);
+  transition: transform .22s ease,border-color .22s ease,box-shadow .22s ease,background .22s ease !important;
+}
+.exam-tool-card::after {
+  content:"";
+  position:absolute;
+  inset:auto -35px -55px auto;
+  width:120px;height:120px;
+  border-radius:50%;
+  background:var(--card-glow,rgba(78,158,239,.10));
+  filter:blur(2px);
+  pointer-events:none;
+}
+.exam-tool-card:hover {
+  transform:translateY(-4px) !important;
+  border-color:var(--card-accent,#559fe9) !important;
+  box-shadow:0 14px 28px rgba(0,0,0,.22) !important;
+}
+.exam-tool-card strong { color:#f1f6ff !important; font-size:14px !important; }
+.exam-tool-card small { color:#9eb3cd !important; font-size:12px !important; line-height:1.55 !important; }
+.exam-tool-icon {
+  width:42px !important;height:42px !important;
+  border-radius:12px !important;
+  color:var(--card-accent,#8ec5ff) !important;
+  background:var(--card-icon-bg,rgba(50,126,207,.18)) !important;
+  font-size:17px !important;
+}
+.exam-tool-action { color:var(--card-accent,#80bdff) !important; font-size:11px !important; }
+.exam-card-blue {--card-accent:#75b8ff;--card-icon-bg:rgba(59,130,246,.17);--card-glow:rgba(59,130,246,.12)}
+.exam-card-green {--card-accent:#65d6ad;--card-icon-bg:rgba(16,185,129,.15);--card-glow:rgba(16,185,129,.12)}
+.exam-card-amber {--card-accent:#f4bd69;--card-icon-bg:rgba(245,158,11,.15);--card-glow:rgba(245,158,11,.12)}
+.exam-card-violet {--card-accent:#b49aff;--card-icon-bg:rgba(139,92,246,.16);--card-glow:rgba(139,92,246,.12)}
+.exam-card-cyan {--card-accent:#65d5e8;--card-icon-bg:rgba(6,182,212,.15);--card-glow:rgba(6,182,212,.12)}
+.exam-card-indigo {--card-accent:#9aaeff;--card-icon-bg:rgba(99,102,241,.17);--card-glow:rgba(99,102,241,.12)}
+.exam-card-rose {--card-accent:#ff91a6;--card-icon-bg:rgba(244,63,94,.14);--card-glow:rgba(244,63,94,.10)}
+.exam-card-slate {--card-accent:#a9c0d8;--card-icon-bg:rgba(148,163,184,.14)}
+.exam-card-red {--card-accent:#ff8c8c;--card-icon-bg:rgba(239,68,68,.15)}
+.backup-monitor { background:#101c2e !important;border-color:var(--adm-border) !important;color:var(--adm-text) !important; }
+.backup-monitor h3,.backup-monitor-message { color:var(--adm-text) !important; }
+.backup-monitor-meta { border-color:var(--adm-border) !important;color:var(--adm-muted) !important; }
+.backup-monitor-action { background:#2878c8 !important; }
+.admin-main .admin-card,.admin-main .director-principle-container ul,
+.admin-main .event,.admin-main .fourth-section-card,.admin-main .sixth-section-card {
+  background:#122137 !important;border-color:var(--adm-border) !important;
+}
+@media (max-width: 760px) {
+  .admin-app-layout { display:block !important; }
+  .admin-sidebar {
+    position:sticky !important;top:0 !important;z-index:60;
+    width:100% !important;height:auto !important;min-height:0 !important;
+    padding:9px 10px !important;border-right:0 !important;
+    border-bottom:1px solid var(--adm-border) !important;
+  }
+  .sidebar-heading { display:none !important; }
+  .admin-tab-nav {
+    display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;
+    gap:8px !important;overflow-x:auto !important;overscroll-behavior-x:contain;
+    padding:2px 1px 7px !important;scrollbar-width:thin;
+  }
+  .sidebar-group-label { display:none !important; }
+  .admin-tab-button {
+    flex:0 0 auto !important;width:auto !important;min-width:max-content !important;
+    min-height:42px !important;padding:9px 13px !important;
+    border:1px solid var(--adm-border) !important;font-size:12px !important;
+  }
+  .sidebar-footer.sidebar-account {
+    display:flex !important;margin:4px 0 0 !important;padding:8px 10px !important;
+    border-radius:10px !important;
+  }
+  .sidebar-account-avatar { width:34px !important;height:34px !important;flex-basis:34px !important; }
+  .sidebar-account-text strong { max-width:180px !important; }
+  .admin-main { padding:15px 12px 28px !important; }
+  .exam-tool-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:10px !important; }
+  .exam-tool-card { min-height:165px !important;padding:14px !important; }
+  .exam-tool-card strong { font-size:13px !important; }
+}
+@media (max-width:420px) {
+  .exam-tool-grid { grid-template-columns:1fr !important; }
+  .exam-tool-card { min-height:150px !important; }
+  .sidebar-account-text strong { max-width:130px !important; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation:none !important;transition:none !important;scroll-behavior:auto !important; }
+}
